@@ -10,7 +10,7 @@ import {
   type Locale,
 } from '../i18n';
 import { productJsonLd } from '../lib/structuredData';
-import type { Product } from '../data/products';
+import { resolveScreenshotSrc, type Product } from '../data/products';
 
 interface Props {
   locale: Locale;
@@ -23,6 +23,8 @@ const alternates = productPageUrls(product.slug);
 const supportHref = product.supportUrls?.[locale] ?? pageUrls(product.slug)[locale];
 const privacyHref = product.privacyUrls?.[locale] ?? pageUrls(product.slug, 'privacy')[locale];
 const secondaryShot = product.secondaryScreenshot;
+const primaryShotSrc = resolveScreenshotSrc(product.screenshot, locale);
+const secondaryShotSrc = secondaryShot ? resolveScreenshotSrc(secondaryShot, locale) : null;
 const homeHref = `${localePrefix(locale)}/#apps`;
 
 const copy = {
@@ -335,7 +337,7 @@ const footerLinks = [
         <noscript>
           <img
             class="ms-noscript-img"
-            src={product.screenshot.src}
+            src={primaryShotSrc}
             width={product.screenshot.width}
             height={product.screenshot.height}
             alt={product.screenshot.alt[locale]}
@@ -371,7 +373,7 @@ const footerLinks = [
       <div class="ms-gallery">
         <figure class="ms-shot">
           <img
-            src={product.screenshot.src}
+            src={primaryShotSrc}
             width={product.screenshot.width}
             height={product.screenshot.height}
             alt={product.screenshot.alt[locale]}
@@ -380,10 +382,10 @@ const footerLinks = [
           />
         </figure>
         {
-          secondaryShot && (
+          secondaryShot && secondaryShotSrc && (
             <figure class="ms-shot">
               <img
-                src={secondaryShot.src}
+                src={secondaryShotSrc}
                 width={secondaryShot.width}
                 height={secondaryShot.height}
                 alt={secondaryShot.alt[locale]}

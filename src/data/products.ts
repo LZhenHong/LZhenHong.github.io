@@ -12,6 +12,15 @@ interface ProductAsset {
   height: number;
 }
 
+export interface ProductScreenshot extends ProductAsset {
+  localizedSrc?: Record<Locale, string>;
+  alt: LocalizedText;
+}
+
+export function resolveScreenshotSrc(shot: ProductScreenshot, locale: Locale): string {
+  return shot.localizedSrc?.[locale] ?? shot.src;
+}
+
 interface ProductFeature {
   title: LocalizedText;
   description: LocalizedText;
@@ -31,8 +40,8 @@ export interface Product {
   cardDescription: LocalizedText;
   tagline: LocalizedText;
   icon: ProductAsset;
-  screenshot: ProductAsset & { alt: LocalizedText };
-  secondaryScreenshot?: ProductAsset & { alt: LocalizedText };
+  screenshot: ProductScreenshot;
+  secondaryScreenshot?: ProductScreenshot;
   featureChips?: Record<Locale, string[]>;
   primaryAction: ProductAction;
   secondaryAction?: ProductAction;
@@ -175,22 +184,32 @@ const products: Product[] = [
     icon: { src: '/apps/storehop/icon.webp', width: 1024, height: 1024 },
     screenshot: {
       src: '/apps/storehop/screenshot-1.jpg',
+      localizedSrc: {
+        en: '/apps/storehop/screenshot-1.jpg',
+        'zh-cn': '/apps/storehop/zh-cn/screenshot-1.jpg',
+        'zh-tw': '/apps/storehop/zh-tw/screenshot-1.jpg',
+      },
       width: 736,
       height: 1600,
       alt: {
-        en: 'StoreHop on iPhone, showing a searchable grid of App Store countries and regions.',
-        'zh-cn': 'iPhone 上的 StoreHop，展示可搜索的 App Store 国家和地区网格。',
-        'zh-tw': 'iPhone 上的 StoreHop，顯示可搜尋的 App Store 國家與地區網格。',
+        en: 'StoreHop on iPhone, showing Top Free, Paid, and Grossing App Store charts for a selected country.',
+        'zh-cn': 'iPhone 上的 StoreHop，展示选定国家或地区的 App Store 免费榜、付费榜与畅销榜。',
+        'zh-tw': 'iPhone 上的 StoreHop，顯示選定國家或地區的 App Store 免費榜、付費榜與暢銷榜。',
       },
     },
     secondaryScreenshot: {
       src: '/apps/storehop/screenshot-2.jpg',
+      localizedSrc: {
+        en: '/apps/storehop/screenshot-2.jpg',
+        'zh-cn': '/apps/storehop/zh-cn/screenshot-2.jpg',
+        'zh-tw': '/apps/storehop/zh-tw/screenshot-2.jpg',
+      },
       width: 736,
       height: 1600,
       alt: {
-        en: 'StoreHop on iPhone, showing search results for “land” in a list of App Store countries and regions.',
-        'zh-cn': 'iPhone 上的 StoreHop，搜索“land”后显示匹配的 App Store 国家和地区。',
-        'zh-tw': 'iPhone 上的 StoreHop，搜尋「land」後顯示符合的 App Store 國家與地區。',
+        en: 'StoreHop on iPhone, showing the searchable grid of 175 regional App Store storefronts.',
+        'zh-cn': 'iPhone 上的 StoreHop，展示可搜索的 175 个国家和地区 App Store 商店网格。',
+        'zh-tw': 'iPhone 上的 StoreHop，顯示可搜尋的 175 個國家與地區 App Store 商店網格。',
       },
     },
     featureChips: {
@@ -269,6 +288,11 @@ const products: Product[] = [
     icon: { src: '/apps/americano/icon.webp', width: 1024, height: 1024 },
     screenshot: {
       src: '/apps/americano/screenshot-1.jpg',
+      localizedSrc: {
+        en: '/apps/americano/screenshot-1.jpg',
+        'zh-cn': '/apps/americano/zh-cn/screenshot-1.jpg',
+        'zh-tw': '/apps/americano/zh-tw/screenshot-1.jpg',
+      },
       width: 1600,
       height: 1000,
       alt: {
@@ -279,6 +303,11 @@ const products: Product[] = [
     },
     secondaryScreenshot: {
       src: '/apps/americano/screenshot-2.jpg',
+      localizedSrc: {
+        en: '/apps/americano/screenshot-2.jpg',
+        'zh-cn': '/apps/americano/zh-cn/screenshot-2.jpg',
+        'zh-tw': '/apps/americano/zh-tw/screenshot-2.jpg',
+      },
       width: 1600,
       height: 1000,
       alt: {
@@ -358,6 +387,11 @@ const products: Product[] = [
     icon: { src: '/apps/settingshop/icon.webp', width: 1024, height: 1024 },
     screenshot: {
       src: '/apps/settingshop/screenshot-1.jpg',
+      localizedSrc: {
+        en: '/apps/settingshop/screenshot-1.jpg',
+        'zh-cn': '/apps/settingshop/zh-cn/screenshot-1.jpg',
+        'zh-tw': '/apps/settingshop/zh-tw/screenshot-1.jpg',
+      },
       width: 1600,
       height: 1000,
       alt: {
@@ -368,12 +402,17 @@ const products: Product[] = [
     },
     secondaryScreenshot: {
       src: '/apps/settingshop/screenshot-2.jpg',
+      localizedSrc: {
+        en: '/apps/settingshop/screenshot-2.jpg',
+        'zh-cn': '/apps/settingshop/zh-cn/screenshot-2.jpg',
+        'zh-tw': '/apps/settingshop/zh-tw/screenshot-2.jpg',
+      },
       width: 1600,
       height: 1000,
       alt: {
         en: 'SettingsHop filtering System Settings results for “night shift” and highlighting Displays.',
-        'zh-cn': 'SettingsHop 搜索“night shift”后实时筛选并定位到显示器设置面板。',
-        'zh-tw': 'SettingsHop 搜尋「night shift」後即時篩選並定位到顯示器設定面板。',
+        'zh-cn': 'SettingsHop 搜索“夜览”后实时筛选并定位到显示器设置面板。',
+        'zh-tw': 'SettingsHop 搜尋「夜覽」後即時篩選並定位到顯示器設定面板。',
       },
     },
     primaryAction: {
@@ -442,6 +481,18 @@ function validateAsset(product: Product, field: string, asset: ProductAsset): vo
   }
 }
 
+function validateScreenshot(product: Product, field: string, shot: ProductScreenshot): void {
+  validateAsset(product, field, shot);
+  if (shot.localizedSrc) {
+    for (const locale of locales) {
+      const src = shot.localizedSrc[locale];
+      if (!src || !existsSync(`public${src}`)) {
+        throw new Error(`[products] ${product.slug} is missing ${field}.${locale}: public${src}.`);
+      }
+    }
+  }
+}
+
 /** Validate the static catalog at build time, including its public assets. */
 export function getProducts(): Product[] {
   for (const product of products) {
@@ -454,9 +505,9 @@ export function getProducts(): Product[] {
     validateLocalizedText(product, 'primaryAction.label', product.primaryAction.label);
     validateLocalizedText(product, 'screenshot.alt', product.screenshot.alt);
     validateAsset(product, 'icon', product.icon);
-    validateAsset(product, 'screenshot', product.screenshot);
+    validateScreenshot(product, 'screenshot', product.screenshot);
     if (product.secondaryScreenshot) {
-      validateAsset(product, 'secondaryScreenshot', product.secondaryScreenshot);
+      validateScreenshot(product, 'secondaryScreenshot', product.secondaryScreenshot);
       validateLocalizedText(product, 'secondaryScreenshot.alt', product.secondaryScreenshot.alt);
     }
     if (product.features.length !== 3) {

@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { ui, pageUrls, productPageUrls, type Locale } from '../i18n';
-import type { Product } from '../data/products';
+import { resolveScreenshotSrc, type Product } from '../data/products';
 import { virtualLocationMedia } from '../data/virtualLocationLanding';
 
 interface Props {
@@ -25,7 +25,7 @@ const flagshipShot = primaryFeatured?.slug === 'virtual-location'
     }
   : primaryFeatured
     ? {
-        src: primaryFeatured.screenshot.src,
+        src: resolveScreenshotSrc(primaryFeatured.screenshot, locale),
         width: primaryFeatured.screenshot.width,
         height: primaryFeatured.screenshot.height,
         alt: primaryFeatured.screenshot.alt[locale],
