@@ -20,10 +20,24 @@ const backLabel = isSupport ? t.allApps : t.supportBack(entry.data.app);
   description={entry.data.description}
   locale={locale}
   alternates={pageUrls(appSlug, kind)}
+  activeApp={appSlug}
+  section="article"
 >
   <div class="article-page">
-    <a class="back-link" href={backHref}>{backLabel}</a>
-    <article>
+    <a class="back-link" href={backHref}>
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">
+        <path
+          d="M13 8H3m4-4-4 4 4 4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <span>{backLabel}</span>
+    </a>
+    <article class="doc-article">
       <Content />
     </article>
   </div>

@@ -1,9 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
-import { localePrefix, pageUrls, productPageUrls, ui, type Locale } from '../i18n';
+import {
+  localeNames,
+  localePrefix,
+  locales,
+  pageUrls,
+  productPageUrls,
+  ui,
+  type Locale,
+} from '../i18n';
 import { productJsonLd } from '../lib/structuredData';
 import type { Product } from '../data/products';
-import storehopCss from '../styles/storehop.css?raw';
 
 interface Props {
   locale: Locale;
@@ -11,133 +18,550 @@ interface Props {
 }
 
 const { locale, product } = Astro.props;
-if (product.slug !== 'storehop' || !product.secondaryScreenshot || !product.featureChips) {
-  throw new Error('StoreHopProductPage requires both StoreHop screenshots and feature chips.');
-}
-
 const t = ui[locale];
+const alternates = productPageUrls(product.slug);
 const supportHref = product.supportUrls?.[locale] ?? pageUrls(product.slug)[locale];
 const privacyHref = product.privacyUrls?.[locale] ?? pageUrls(product.slug, 'privacy')[locale];
-const secondaryScreenshot = product.secondaryScreenshot;
-const featureChips = product.featureChips[locale];
+const secondaryShot = product.secondaryScreenshot;
+const featureChips = product.featureChips?.[locale] ?? [];
+const homeHref = `${localePrefix(locale)}/#apps`;
+
+const copy = {
+  en: {
+    backStudio: 'Eden',
+    searchPlaceholder: 'Search countries & regions…',
+    searchQuery: 'Japan',
+    shieldText: 'Apple ID region untouched',
+    storeLabel: 'App Store',
+    chipsNote: 'Trigger anywhere',
+    galleryHeading: 'Designed for iPhone, iPad & Mac',
+    galleryBody: 'Search every regional App Store in seconds and jump straight back home.',
+    primaryRegion: { code: 'US', flag: '🇺🇸', name: 'United States', charts: ['Top Free · US', 'Productivity · $4.99', 'Games · US'] },
+    targetRegion: { code: 'JP', flag: '🇯🇵', name: 'Japan', charts: ['Top Free · Japan', 'Utilities · ¥600', 'Games · JP'] },
+    grid: [
+      { code: 'US', flag: '🇺🇸', name: 'United States', isPrimary: true, isTarget: false },
+      { code: 'JP', flag: '🇯🇵', name: 'Japan', isPrimary: false, isTarget: true },
+      { code: 'GB', flag: '🇬🇧', name: 'United Kingdom', isPrimary: false, isTarget: false },
+      { code: 'HK', flag: '🇭🇰', name: 'Hong Kong', isPrimary: false, isTarget: false },
+      { code: 'SG', flag: '🇸🇬', name: 'Singapore', isPrimary: false, isTarget: false },
+      { code: 'KR', flag: '🇰🇷', name: 'South Korea', isPrimary: false, isTarget: false },
+    ],
+    acts: [
+      { id: 'pick', label: 'Pick a region', caption: 'Search any country or region — Japan, US, UK, and more.' },
+      { id: 'hop', label: 'Hop storefront', caption: 'App Store opens that country’s charts immediately while your Apple ID stays untouched.' },
+      { id: 'home', label: 'Back home', caption: 'Return to your Primary storefront in one tap, or trigger via Spotlight and Shortcuts.' },
+    ],
+  },
+  'zh-cn': {
+    backStudio: 'Eden',
+    searchPlaceholder: '搜索国家或地区…',
+    searchQuery: '日本',
+    shieldText: 'Apple ID 地区保持不变',
+    storeLabel: 'App Store',
+    chipsNote: '原生系统入口随时呼出',
+    galleryHeading: '原生界面一览',
+    galleryBody: '快速搜索全球各个 App Store 商店，逛完一键返回常用地区。',
+    primaryRegion: { code: 'CN', flag: '🇨🇳', name: '中国大陆', charts: ['免费排行 · 中国大陆', '效率工具 · ¥18', '热门游戏 · CN'] },
+    targetRegion: { code: 'JP', flag: '🇯🇵', name: '日本', charts: ['免费排行 · 日本区', '效率工具 · ¥600', '热门游戏 · JP'] },
+    grid: [
+      { code: 'CN', flag: '🇨🇳', name: '中国大陆', isPrimary: true, isTarget: false },
+      { code: 'JP', flag: '🇯🇵', name: '日本', isPrimary: false, isTarget: true },
+      { code: 'US', flag: '🇺🇸', name: '美国', isPrimary: false, isTarget: false },
+      { code: 'HK', flag: '🇭🇰', name: '中国香港', isPrimary: false, isTarget: false },
+      { code: 'SG', flag: '🇸🇬', name: '新加坡', isPrimary: false, isTarget: false },
+      { code: 'GB', flag: '🇬🇧', name: '英国', isPrimary: false, isTarget: false },
+    ],
+    acts: [
+      { id: 'pick', label: '搜索地区', caption: '搜索想看的国家或地区，例如日本区、美区、港区。' },
+      { id: 'hop', label: '直达他区商店', caption: '直接切到目标地区的 App Store 榜单，你的 Apple ID 地区原封不动。' },
+      { id: 'home', label: '一键返回', caption: '逛完随时一键切回常用商店，也支持从 Spotlight、快捷指令与控制中心触发。' },
+    ],
+  },
+  'zh-tw': {
+    backStudio: 'Eden',
+    searchPlaceholder: '搜尋國家或地區…',
+    searchQuery: '日本',
+    shieldText: 'Apple ID 地區保持不變',
+    storeLabel: 'App Store',
+    chipsNote: '原生系統入口隨時呼出',
+    galleryHeading: '原生介面一覽',
+    galleryBody: '快速搜尋全球各區 App Store 商店，逛完一鍵返回常用地區。',
+    primaryRegion: { code: 'HK', flag: '🇭🇰', name: '香港', charts: ['免費排行 · 香港', '效率工具 · HK$38', '熱門遊戲 · HK'] },
+    targetRegion: { code: 'JP', flag: '🇯🇵', name: '日本', charts: ['免費排行 · 日本區', '效率工具 · ¥600', '熱門遊戲 · JP'] },
+    grid: [
+      { code: 'HK', flag: '🇭🇰', name: '香港', isPrimary: true, isTarget: false },
+      { code: 'JP', flag: '🇯🇵', name: '日本', isPrimary: false, isTarget: true },
+      { code: 'US', flag: '🇺🇸', name: '美國', isPrimary: false, isTarget: false },
+      { code: 'SG', flag: '🇸🇬', name: '新加坡', isPrimary: false, isTarget: false },
+      { code: 'GB', flag: '🇬🇧', name: '英國', isPrimary: false, isTarget: false },
+      { code: 'KR', flag: '🇰🇷', name: '韓國', isPrimary: false, isTarget: false },
+    ],
+    acts: [
+      { id: 'pick', label: '搜尋地區', caption: '搜尋想看的國家或地區，例如日本區、美區、港區。' },
+      { id: 'hop', label: '直達他區商店', caption: '直接切到目標地區的 App Store 榜單，你的 Apple ID 地區原封不動。' },
+      { id: 'home', label: '一鍵返回', caption: '逛完隨時一鍵切回常用商店，也支援從 Spotlight、捷徑與控制中心觸發。' },
+    ],
+  },
+}[locale];
+
+const animConfig = {
+  acts: copy.acts,
+  searchPlaceholder: copy.searchPlaceholder,
+  searchQuery: copy.searchQuery,
+  primaryRegion: copy.primaryRegion,
+  targetRegion: copy.targetRegion,
+};
+
+const footerLinks = [
+  { label: t.support, href: supportHref },
+  { label: t.privacy, href: privacyHref },
+];
 ---
 
 <Base
   title={`${product.name} — Eden`}
   description={product.tagline[locale]}
   locale={locale}
-  alternates={productPageUrls(product.slug)}
-  jsonLd={productJsonLd(product, locale, productPageUrls(product.slug)[locale])}
+  alternates={alternates}
+  microsite={{
+    slug: product.slug,
+    name: product.name,
+    icon: product.icon,
+    links: [],
+  }}
+  hideHeader={true}
+  jsonLd={productJsonLd(product, locale, alternates[locale])}
+  footerContext={product.name}
+  footerLinks={footerLinks}
 >
-  <div class="site-width sh-page">
-    <style is:inline set:html={storehopCss}></style>
-    <a class="back-link" href={`${localePrefix(locale)}/#apps`}>{t.allApps}</a>
+  <div class="ms-page sh-page" id="top">
+    <!-- Whisper-quiet top bar -->
+    <header class="ms-topbar">
+      <a class="ms-back" href={homeHref}>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+          <path
+            d="M12.5 8H3.5m4-4-4 4 4 4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>{copy.backStudio}</span>
+      </a>
 
-    <section class="sh-hero" aria-labelledby="product-title">
-      <div class="sh-hero-copy">
+      <nav class="lang-menu ms-lang" aria-label={t.langMenuLabel}>
+        <details>
+          <summary>
+            <span>{localeNames[locale]}</span>
+            <svg
+              class="lang-chevron"
+              viewBox="0 0 12 12"
+              width="12"
+              height="12"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M2.5 4.25 6 7.75l3.5-3.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </summary>
+          <ul>
+            {
+              locales.map((l) => (
+                <li>
+                  {l === locale ? (
+                    <span class="current" aria-current="true">
+                      {localeNames[l]}
+                    </span>
+                  ) : (
+                    <a href={alternates[l]} data-locale-pick={l}>
+                      {localeNames[l]}
+                    </a>
+                  )}
+                </li>
+              ))
+            }
+          </ul>
+        </details>
+      </nav>
+    </header>
+
+    <!-- Single-Focus Centered Hero -->
+    <section class="ms-hero" aria-labelledby="sh-title">
+      <div class="ms-hero__id">
         <img
-          class="sh-product-icon"
           src={product.icon.src}
-          width={product.icon.width}
-          height={product.icon.height}
+          width="42"
+          height="42"
           alt=""
           fetchpriority="high"
           decoding="async"
         />
-        <h1 id="product-title">{product.name}</h1>
-        <p class="sh-tagline">{product.tagline[locale]}</p>
-        <p class="sh-platform">{product.platform}</p>
-        <div class="sh-actions">
-          <a class="sh-action sh-action-primary" href={product.primaryAction.href}>
-            {product.primaryAction.label[locale]}
-          </a>
-          {
-            product.secondaryAction && (
-              <a class="sh-action sh-action-secondary" href={product.secondaryAction.href}>
-                {product.secondaryAction.label[locale]}
-              </a>
-            )
-          }
-          <a class="sh-action sh-action-secondary" href={supportHref}>{t.support}</a>
-        </div>
+        <span>{product.name}</span>
       </div>
 
-      <div class="sh-hero-visual">
-        <div class="sh-phone sh-phone-first">
+      <h1 id="sh-title" class="ms-hero__title">{product.tagline[locale]}</h1>
+      <p class="ms-hero__body">{product.cardDescription[locale]}</p>
+
+      <div class="ms-hero__actions">
+        <a class="pill-btn pill-btn--primary" href={product.primaryAction.href}>
+          <span>{product.primaryAction.label[locale]}</span>
+        </a>
+        <a class="pill-btn pill-btn--secondary" href={supportHref}>{t.support}</a>
+      </div>
+
+      <!-- Uncluttered Self-Playing Storefront Hop Animation -->
+      <div class="ms-stage sh-stage-wrap" data-sh-motion data-active-act="pick">
+        <div class="sh-stage__canvas" aria-hidden="true">
+          <!-- Left: StoreHop Picker Card -->
+          <div class="sh-picker">
+            <div class="sh-picker__bar">
+              <svg viewBox="0 0 20 20" width="14" height="14">
+                <circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7" />
+                <path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+              <span class="sh-picker__query" data-sh-query>{copy.searchQuery}</span>
+            </div>
+
+            <div class="sh-grid">
+              {
+                copy.grid.map((r) => (
+                  <div
+                    class={r.isTarget ? 'sh-tile is-selected' : 'sh-tile'}
+                    data-sh-tile={r.code}
+                    data-sh-primary={r.isPrimary ? '1' : '0'}
+                    data-sh-target={r.isTarget ? '1' : '0'}
+                  >
+                    <span class="sh-tile__flag">{r.flag}</span>
+                    <span class="sh-tile__name">{r.name}</span>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+
+          <!-- Center: Clean Hop Pulse & Untouched Apple ID Shield -->
+          <div class="sh-bridge" data-sh-bridge>
+            <div class="sh-shield" data-sh-shield>
+              <svg viewBox="0 0 18 18" width="14" height="14">
+                <path
+                  d="M9 1.8 15 4.2v4.3c0 3.7-2.5 6.8-6 7.7-3.5-.9-6-4-6-7.7V4.2L9 1.8Z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M6.4 9.2 8.2 11l3.6-3.8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>{copy.shieldText}</span>
+            </div>
+            <div class="sh-beam">
+              <span class="sh-beam__line"></span>
+              <span class="sh-beam__pulse"></span>
+            </div>
+          </div>
+
+          <!-- Right: Live App Store Preview -->
+          <div class="sh-store" data-sh-store>
+            <div class="sh-store__head">
+              <span class="sh-store__flag" data-sh-store-flag>{copy.targetRegion.flag}</span>
+              <div>
+                <span class="sh-store__eyebrow">{copy.storeLabel}</span>
+                <strong data-sh-store-name>{copy.targetRegion.name}</strong>
+              </div>
+              <span class="sh-store__code" data-sh-store-code>{copy.targetRegion.code}</span>
+            </div>
+
+            <ul class="sh-store__charts" data-sh-charts>
+              {
+                copy.targetRegion.charts.map((item, i) => (
+                  <li>
+                    <span class="sh-chart__rank">{i + 1}</span>
+                    <span class="sh-chart__label" data-sh-chart-item={i}>{item}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+
+        <!-- Quiet Single-Line Caption + 3 Minimal Mode Pills -->
+        <div class="ms-stage__meta">
+          <p class="ms-stage__caption" data-sh-caption>{copy.acts[0].caption}</p>
+          <div class="ms-stage__dots">
+            {
+              copy.acts.map((act, i) => (
+                <button
+                  type="button"
+                  class={i === 0 ? 'ms-dot is-active' : 'ms-dot'}
+                  data-sh-dot={i}
+                  aria-label={act.label}
+                >
+                  <span>{act.label}</span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <noscript>
           <img
+            class="ms-noscript-img"
             src={product.screenshot.src}
             width={product.screenshot.width}
             height={product.screenshot.height}
             alt={product.screenshot.alt[locale]}
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
           />
-        </div>
-        <div class="sh-phone sh-phone-second">
-          <img
-            src={secondaryScreenshot.src}
-            width={secondaryScreenshot.width}
-            height={secondaryScreenshot.height}
-            alt={secondaryScreenshot.alt[locale]}
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-          />
-        </div>
+        </noscript>
       </div>
     </section>
 
-    <section class="sh-features" aria-labelledby="features-heading">
-      <h2 id="features-heading">{t.features}</h2>
-      <ul class="sh-feature-grid">
+    <!-- Open 3-Column Feature Strip + Native System Entry Points -->
+    <section class="ms-section" id="features" aria-labelledby="sh-features-title">
+      <div class="ms-section__head">
+        <h2 id="sh-features-title">{t.features}</h2>
         {
-          product.features.map((feature, index) => (
-            <li class={`sh-feature sh-feature-${index + 1}`}>
-              <span class="sh-feature-number" aria-hidden="true">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <div class="sh-feature-content">
-                <div class="sh-feature-copy">
-                  <h3>{feature.title[locale]}</h3>
-                  <p>{feature.description[locale]}</p>
-                </div>
-                {
-                  index === 2 && (
-                    <ul class="sh-chips">
-                      {featureChips.map((chip) => <li>{chip}</li>)}
-                    </ul>
-                  )
-                }
-              </div>
+          featureChips.length > 0 && (
+            <div class="sh-inline-chips">
+              <span class="sh-inline-chips__label">{copy.chipsNote}:</span>
+              <ul>
+                {featureChips.map((chip) => <li>{chip}</li>)}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+      <ul class="ms-features-list">
+        {
+          product.features.map((feature, i) => (
+            <li>
+              <span class="ms-feature-num" aria-hidden="true">0{i + 1}</span>
+              <h3>{feature.title[locale]}</h3>
+              <p>{feature.description[locale]}</p>
             </li>
           ))
         }
       </ul>
     </section>
 
-    <section class="sh-closing" aria-labelledby="sh-closing-title">
-      <img
-        class="sh-closing-icon"
-        src={product.icon.src}
-        width={product.icon.width}
-        height={product.icon.height}
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
-      <div class="sh-closing-copy">
-        <h2 id="sh-closing-title">{product.name}</h2>
-        <p>{product.tagline[locale]}</p>
+    <!-- Clean Real App Screenshots -->
+    <section class="ms-section" aria-labelledby="sh-gallery-title">
+      <div class="ms-section__head">
+        <h2 id="sh-gallery-title">{copy.galleryHeading}</h2>
+        <p>{copy.galleryBody}</p>
       </div>
-      <a class="sh-action sh-action-primary" href={product.primaryAction.href}>
-        {product.primaryAction.label[locale]}
-      </a>
+      <div class="sh-phone-gallery">
+        <figure class="sh-shot-phone">
+          <img
+            src={product.screenshot.src}
+            width={product.screenshot.width}
+            height={product.screenshot.height}
+            alt={product.screenshot.alt[locale]}
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+        {
+          secondaryShot && (
+            <figure class="sh-shot-phone">
+              <img
+                src={secondaryShot.src}
+                width={secondaryShot.width}
+                height={secondaryShot.height}
+                alt={secondaryShot.alt[locale]}
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          )
+        }
+      </div>
     </section>
 
-    <div class="product-utility-row sh-resources">
-      <a href={supportHref}>{t.support}</a>
-      <a href={privacyHref}>{t.privacy}</a>
-    </div>
+    <!-- Open Minimal Closing Row -->
+    <section class="ms-closing" aria-labelledby="sh-closing-title">
+      <div class="ms-closing__brand">
+        <img
+          src={product.icon.src}
+          width="56"
+          height="56"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        <div>
+          <h2 id="sh-closing-title">{product.name}</h2>
+          <p>{product.tagline[locale]}</p>
+        </div>
+      </div>
+      <div class="action-row">
+        <a class="pill-btn pill-btn--primary" href={product.primaryAction.href}>
+          <span>{product.primaryAction.label[locale]}</span>
+        </a>
+        <a class="pill-btn pill-btn--secondary" href={supportHref}>{t.support}</a>
+      </div>
+    </section>
   </div>
+
+  <script define:vars={{ animConfig }}>
+    (() => {
+      const stage = document.querySelector('[data-sh-motion]');
+      if (!stage) return;
+
+      const acts = animConfig.acts;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const DURATIONS = [3.0, 3.6, 3.2];
+      const TOTAL = DURATIONS.reduce((a, b) => a + b, 0);
+
+      const queryEl = stage.querySelector('[data-sh-query]');
+      const bridgeEl = stage.querySelector('[data-sh-bridge]');
+      const storeEl = stage.querySelector('[data-sh-store]');
+      const flagEl = stage.querySelector('[data-sh-store-flag]');
+      const nameEl = stage.querySelector('[data-sh-store-name]');
+      const codeEl = stage.querySelector('[data-sh-store-code]');
+      const captionEl = stage.querySelector('[data-sh-caption]');
+      const chartEls = Array.from(stage.querySelectorAll('[data-sh-chart-item]'));
+      const tiles = Array.from(stage.querySelectorAll('[data-sh-tile]'));
+      const dots = Array.from(stage.querySelectorAll('[data-sh-dot]'));
+
+      let elapsed = 0;
+      let paused = reducedMotion;
+      let inView = true;
+      let lastTs = 0;
+      let lastPulse = '';
+
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+      const applyRegion = (region) => {
+        if (flagEl) flagEl.textContent = region.flag;
+        if (nameEl) nameEl.textContent = region.name;
+        if (codeEl) codeEl.textContent = region.code;
+        chartEls.forEach((el, i) => {
+          if (region.charts[i]) el.textContent = region.charts[i];
+        });
+      };
+
+      const firePulse = (tag) => {
+        if (lastPulse === tag || !bridgeEl) return;
+        lastPulse = tag;
+        bridgeEl.classList.remove('is-pulsing');
+        void bridgeEl.offsetWidth;
+        bridgeEl.classList.add('is-pulsing');
+      };
+
+      const render = (sec) => {
+        const tLoop = ((sec % TOTAL) + TOTAL) % TOTAL;
+        let acc = 0;
+        let idx = 0;
+        let local = 0;
+        for (let i = 0; i < DURATIONS.length; i++) {
+          if (tLoop < acc + DURATIONS[i] || i === DURATIONS.length - 1) {
+            idx = i;
+            local = clamp((tLoop - acc) / DURATIONS[i], 0, 1);
+            break;
+          }
+          acc += DURATIONS[i];
+        }
+
+        const act = acts[idx];
+        stage.setAttribute('data-active-act', act.id);
+        if (captionEl) captionEl.textContent = act.caption;
+        dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
+
+        if (act.id === 'pick') {
+          const chars = Math.max(0, Math.round(clamp((local - 0.15) / 0.55, 0, 1) * animConfig.searchQuery.length));
+          if (queryEl) {
+            queryEl.textContent = chars > 0 ? animConfig.searchQuery.slice(0, chars) : animConfig.searchPlaceholder;
+            queryEl.classList.toggle('is-placeholder', chars === 0);
+          }
+          const highlightTarget = local > 0.45;
+          tiles.forEach((tile) => {
+            const isTarget = tile.getAttribute('data-sh-target') === '1';
+            const isPrimary = tile.getAttribute('data-sh-primary') === '1';
+            tile.classList.toggle('is-selected', highlightTarget ? isTarget : isPrimary);
+            tile.classList.toggle('is-dim', highlightTarget && !isTarget);
+          });
+          applyRegion(animConfig.primaryRegion);
+          if (storeEl) storeEl.classList.remove('is-hopped');
+        } else if (act.id === 'hop') {
+          if (queryEl) {
+            queryEl.textContent = animConfig.searchQuery;
+            queryEl.classList.remove('is-placeholder');
+          }
+          tiles.forEach((tile) => {
+            const isTarget = tile.getAttribute('data-sh-target') === '1';
+            tile.classList.toggle('is-selected', isTarget);
+            tile.classList.toggle('is-dim', !isTarget);
+          });
+          const hopped = local > 0.22;
+          applyRegion(hopped ? animConfig.targetRegion : animConfig.primaryRegion);
+          if (storeEl) storeEl.classList.toggle('is-hopped', hopped);
+          if (hopped) firePulse('hop');
+        } else {
+          if (queryEl) {
+            queryEl.textContent = animConfig.searchPlaceholder;
+            queryEl.classList.add('is-placeholder');
+          }
+          const backHome = local > 0.3;
+          tiles.forEach((tile) => {
+            const isPrimary = tile.getAttribute('data-sh-primary') === '1';
+            const isTarget = tile.getAttribute('data-sh-target') === '1';
+            tile.classList.toggle('is-selected', backHome ? isPrimary : isTarget);
+            tile.classList.remove('is-dim');
+          });
+          applyRegion(backHome ? animConfig.primaryRegion : animConfig.targetRegion);
+          if (storeEl) storeEl.classList.toggle('is-hopped', !backHome);
+          if (backHome) firePulse('home');
+        }
+      };
+
+      dots.forEach((d, idx) => {
+        d.addEventListener('click', () => {
+          let off = 0;
+          for (let i = 0; i < idx; i++) off += DURATIONS[i];
+          elapsed = off + 0.12;
+          lastPulse = '';
+          render(elapsed);
+        });
+      });
+
+      const tick = (ts) => {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.08, (ts - lastTs) / 1000);
+        lastTs = ts;
+        if (!paused && inView) {
+          elapsed = (elapsed + dt) % TOTAL;
+          render(elapsed);
+        }
+        requestAnimationFrame(tick);
+      };
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(
+          (entries) => {
+            inView = entries[0]?.isIntersecting ?? true;
+          },
+          { threshold: 0.15 }
+        ).observe(stage);
+      }
+
+      render(reducedMotion ? DURATIONS[0] + 1.4 : DURATIONS[0] + 0.8);
+      requestAnimationFrame(tick);
+    })();
+  </script>
 </Base>

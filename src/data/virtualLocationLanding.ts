@@ -304,7 +304,7 @@ export const virtualLocationLanding: Record<Locale, LandingCopy> = {
     },
     plans: {
       kicker: 'FREE & VIP',
-      title: 'Start free. Upgrade when you need more.',
+      title: 'Free vs. VIP.',
       intro: 'Download the app for free, or unlock advanced features with one VIP purchase.',
       free: {
         label: 'FREE',
@@ -448,7 +448,7 @@ export const virtualLocationLanding: Record<Locale, LandingCopy> = {
     },
     plans: {
       kicker: '免费与 VIP',
-      title: '先免费使用，再按需升级。',
+      title: '免费版与 VIP 对比。',
       intro: '免费下载应用，或通过一次购买解锁 VIP 高级功能。',
       free: {
         label: '免费版',
@@ -593,7 +593,7 @@ export const virtualLocationLanding: Record<Locale, LandingCopy> = {
     },
     plans: {
       kicker: '免費與 VIP',
-      title: '先免費使用，再按需升級。',
+      title: '免費版與 VIP 比較。',
       intro: '免費下載應用程式，或透過一次購買解鎖 VIP 進階功能。',
       free: {
         label: '免費版',

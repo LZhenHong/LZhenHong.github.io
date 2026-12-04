@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import StoreHopProductPage from './StoreHopProductPage.astro';
 import { localePrefix, pageUrls, productPageUrls, ui, type Locale } from '../i18n';
 import { productJsonLd } from '../lib/structuredData';
 import type { Product } from '../data/products';
@@ -16,66 +15,121 @@ const supportHref = product.supportUrls?.[locale] ?? pageUrls(product.slug)[loca
 const privacyHref = product.privacyUrls?.[locale] ?? pageUrls(product.slug, 'privacy')[locale];
 const termsHref = product.termsUrls?.[locale];
 const refundHref = product.refundUrls?.[locale];
+const isStoreHop = product.slug === 'storehop';
+const secondaryShot = product.secondaryScreenshot;
+const featureChips = product.featureChips?.[locale];
+
+const footerLinks = [
+  { label: t.support, href: supportHref },
+  { label: t.privacy, href: privacyHref },
+  ...(termsHref ? [{ label: t.terms, href: termsHref }] : []),
+  ...(refundHref ? [{ label: t.refund, href: refundHref }] : []),
+];
 ---
 
-{product.slug === 'storehop' ? (
-  <StoreHopProductPage locale={locale} product={product} />
-) : (
 <Base
   title={`${product.name} — Eden`}
   description={product.tagline[locale]}
   locale={locale}
   alternates={productPageUrls(product.slug)}
+  activeApp={product.slug}
+  section="apps"
   jsonLd={productJsonLd(product, locale, productPageUrls(product.slug)[locale])}
+  footerContext={product.name}
+  footerLinks={footerLinks}
 >
   <div class="site-width product-page">
-    <a class="back-link" href={`${localePrefix(locale)}/#apps`}>{t.allApps}</a>
-
-    <section
-      class={`product-hero product-hero--${product.slug}`}
-      style={`--screenshot-ratio: ${product.screenshot.width} / ${product.screenshot.height}`}
-      aria-labelledby="product-title"
-    >
-      <div class="product-hero__text">
-        <img
-          class="product-hero__icon"
-          src={product.icon.src}
-          width={product.icon.width}
-          height={product.icon.height}
-          alt=""
-          fetchpriority="high"
-          decoding="async"
+    <a class="back-link" href={`${localePrefix(locale)}/#apps`}>
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">
+        <path
+          d="M13 8H3m4-4-4 4 4 4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
         />
-        <h1 id="product-title">{product.name}</h1>
-        <p class="product-tagline">{product.tagline[locale]}</p>
-        <p class="product-platform">{product.platform}</p>
-        <div class="product-actions">
-          <a class="product-action primary-action" href={product.primaryAction.href}>
-            {product.primaryAction.label[locale]}
-          </a>
-          {
-            product.secondaryAction && (
-              <a class="product-action secondary-action" href={product.secondaryAction.href}>
-                {product.secondaryAction.label[locale]}
-              </a>
-            )
-          }
-          <a class="product-action secondary-action" href={supportHref}>{t.support}</a>
-        </div>
-      </div>
+      </svg>
+      <span>{t.allApps}</span>
+    </a>
 
-      <div class="product-visual">
-        <div class="product-screen-shadow" aria-hidden="true"></div>
-        <div class="product-screen">
+    <section class={`product-hero${isStoreHop ? ' product-hero--phones' : ''}`} aria-labelledby="product-title">
+      <div class="product-hero__copy">
+        <div class="product-lockup">
           <img
-            src={product.screenshot.src}
-            width={product.screenshot.width}
-            height={product.screenshot.height}
-            alt={product.screenshot.alt[locale]}
+            class="product-lockup__icon"
+            src={product.icon.src}
+            width={product.icon.width}
+            height={product.icon.height}
+            alt=""
             fetchpriority="high"
             decoding="async"
           />
+          <div>
+            <h1 id="product-title">{product.name}</h1>
+            <p class="product-platform">{product.platform}</p>
+          </div>
         </div>
+
+        <p class="product-tagline">{product.tagline[locale]}</p>
+
+        <div class="action-row">
+          <a class="pill-btn pill-btn--primary" href={product.primaryAction.href}>
+            <span>{product.primaryAction.label[locale]}</span>
+          </a>
+          {
+            product.secondaryAction && (
+              <a class="pill-btn pill-btn--secondary" href={product.secondaryAction.href}>
+                <span>{product.secondaryAction.label[locale]}</span>
+              </a>
+            )
+          }
+          <a class="pill-btn pill-btn--secondary" href={supportHref}>{t.support}</a>
+        </div>
+      </div>
+
+      <div class="product-hero__media">
+        {
+          isStoreHop && secondaryShot ? (
+            <div class="media-stage media-stage--phones">
+              <div class="dual-phone-stage">
+                <div class="phone-crop">
+                  <img
+                    src={product.screenshot.src}
+                    width={product.screenshot.width}
+                    height={product.screenshot.height}
+                    alt={product.screenshot.alt[locale]}
+                    loading="eager"
+                    fetchpriority="high"
+                    decoding="async"
+                  />
+                </div>
+                <div class="phone-crop">
+                  <img
+                    src={secondaryShot.src}
+                    width={secondaryShot.width}
+                    height={secondaryShot.height}
+                    alt={secondaryShot.alt[locale]}
+                    loading="eager"
+                    fetchpriority="high"
+                    decoding="async"
+                  />
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div class="media-stage">
+              <img
+                src={product.screenshot.src}
+                width={product.screenshot.width}
+                height={product.screenshot.height}
+                alt={product.screenshot.alt[locale]}
+                fetchpriority="high"
+                decoding="async"
+              />
+            </div>
+          )
+        }
       </div>
     </section>
 
@@ -84,24 +138,61 @@ const refundHref = product.refundUrls?.[locale];
       <ul class="features-grid">
         {
           product.features.map((feature, index) => (
-            <li class="feature">
-              <span class="feature-number" aria-hidden="true">
-                {String(index + 1).padStart(2, '0')}
-              </span>
+            <li class="feature-item">
               <h3>{feature.title[locale]}</h3>
               <p>{feature.description[locale]}</p>
+              {
+                index === 2 && featureChips && (
+                  <ul class="chip-list">
+                    {featureChips.map((chip) => <li>{chip}</li>)}
+                  </ul>
+                )
+              }
             </li>
           ))
         }
       </ul>
     </section>
 
-    <div class="product-utility-row">
-      <a href={supportHref}>{t.support}</a>
-      <a href={privacyHref}>{t.privacy}</a>
-      {termsHref && <a href={termsHref}>{t.terms}</a>}
-      {refundHref && <a href={refundHref}>{t.refund}</a>}
-    </div>
+    {
+      !isStoreHop && secondaryShot && (
+        <section class="product-detail-shot" aria-label={secondaryShot.alt[locale]}>
+          <div class="media-stage media-stage--wide">
+            <img
+              src={secondaryShot.src}
+              width={secondaryShot.width}
+              height={secondaryShot.height}
+              alt={secondaryShot.alt[locale]}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </section>
+      )
+    }
+
+    <section class="closing-banner" aria-labelledby="closing-title">
+      <div class="closing-banner__brand">
+        <img
+          class="closing-banner__icon"
+          src={product.icon.src}
+          width={product.icon.width}
+          height={product.icon.height}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        <div>
+          <h2 id="closing-title">{product.name}</h2>
+          <p>{product.tagline[locale]}</p>
+        </div>
+      </div>
+      <div class="action-row">
+        <a class="pill-btn pill-btn--light" href={product.primaryAction.href}>
+          <span>{product.primaryAction.label[locale]}</span>
+        </a>
+        <a class="pill-btn pill-btn--dark-ghost" href={supportHref}>{t.support}</a>
+      </div>
+    </section>
   </div>
 </Base>
-)}

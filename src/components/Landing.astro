@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { ui, pageUrls, productPageUrls, type Locale } from '../i18n';
 import type { Product } from '../data/products';
+import { virtualLocationMedia } from '../data/virtualLocationLanding';
 
 interface Props {
   locale: Locale;
@@ -10,10 +11,26 @@ interface Props {
 
 const { locale, products } = Astro.props;
 const t = ui[locale];
-const heroProduct = products.find((product) => product.slug === 'virtual-location');
-const commaIndex = t.heroTitle.search(/[,，]/);
-const heroLead = commaIndex >= 0 ? t.heroTitle.slice(0, commaIndex + 1) : t.heroTitle;
-const heroAccent = commaIndex >= 0 ? t.heroTitle.slice(commaIndex + 1).trimStart() : '';
+const featuredProducts = products.filter((product) => product.tier === 'featured');
+const primaryFeatured = featuredProducts[0] ?? products[0];
+const extraFeatured = featuredProducts.slice(1);
+const catalogProducts = products.filter((product) => product.tier === 'catalog');
+const vlMedia = virtualLocationMedia[locale];
+const flagshipShot = primaryFeatured?.slug === 'virtual-location'
+  ? {
+      src: vlMedia.teleport.src,
+      width: vlMedia.teleport.width,
+      height: vlMedia.teleport.height,
+      alt: vlMedia.teleport.heroAlt ?? primaryFeatured.screenshot.alt[locale],
+    }
+  : primaryFeatured
+    ? {
+        src: primaryFeatured.screenshot.src,
+        width: primaryFeatured.screenshot.width,
+        height: primaryFeatured.screenshot.height,
+        alt: primaryFeatured.screenshot.alt[locale],
+      }
+    : null;
 ---
 
 <Base
@@ -23,44 +40,204 @@ const heroAccent = commaIndex >= 0 ? t.heroTitle.slice(commaIndex + 1).trimStart
   alternates={pageUrls()}
   home
 >
-  <div class="site-width">
-    <section
-      class={heroProduct ? 'home-hero' : 'home-hero home-hero--empty'}
-      aria-labelledby="home-title"
-    >
-      <div class="hero-copy">
-        <h1 id="home-title">
-          <span class="hero-title__lead">{heroLead}</span>
-          {heroAccent && <span class="hero-title__accent">{heroAccent}</span>}
-        </h1>
-        <p class="hero-subcopy">{t.heroBody}</p>
-      </div>
+  <div class="site-width home-page">
+    <section class="studio-intro" aria-labelledby="home-title">
+      <h1 id="home-title">
+        <span>{t.heroTitleLead}</span>{' '}
+        <span class="studio-intro__muted">{t.heroTitleMuted}</span>
+      </h1>
+    </section>
 
+    <section class="studio-bento-section" id="apps" aria-label={t.apps}>
       {
-        heroProduct && (
-          <div class="hero-art" aria-hidden="true">
-            <div class="orbit"></div>
-            <div class="hero-screen">
-              <img
-                src={heroProduct.screenshot.src}
-                width={heroProduct.screenshot.width}
-                height={heroProduct.screenshot.height}
-                alt=""
-                fetchpriority="high"
-                decoding="async"
-              />
-            </div>
-            {
-              products.map((product) => (
-                <div class={`hero-float-icon hero-float-icon--${product.slug}`}>
+        products.length > 0 && primaryFeatured ? (
+          <div class="studio-bento">
+            <article class="flagship-card">
+              <div class="flagship-card__head">
+                <div class="flagship-card__id">
                   <img
-                    src={product.icon.src}
-                    width={product.icon.width}
-                    height={product.icon.height}
+                    class="flagship-card__icon"
+                    src={primaryFeatured.icon.src}
+                    width={primaryFeatured.icon.width}
+                    height={primaryFeatured.icon.height}
                     alt=""
+                    fetchpriority="high"
                     decoding="async"
                   />
+                  <div>
+                    <h2>
+                      <a href={productPageUrls(primaryFeatured.slug)[locale]}>
+                        {primaryFeatured.name}
+                      </a>
+                    </h2>
+                    <p class="flagship-card__meta">
+                      {primaryFeatured.platform} · {primaryFeatured.bridgeNote[locale]}
+                    </p>
+                  </div>
                 </div>
+
+                <div class="flagship-card__actions">
+                  {
+                    primaryFeatured.secondaryAction ? (
+                      <a class="pill-btn pill-btn--light" href={primaryFeatured.secondaryAction.href}>
+                        <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true" focusable="false">
+                          <path
+                            d="M9 2.5v8.5m-3.25-3.25L9 11l3.25-3.25M3.5 14h11"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
+                        <span>{primaryFeatured.secondaryAction.label[locale]}</span>
+                      </a>
+                    ) : (
+                      <a class="pill-btn pill-btn--light" href={primaryFeatured.primaryAction.href}>
+                        <span>{primaryFeatured.primaryAction.label[locale]}</span>
+                      </a>
+                    )
+                  }
+                  <a
+                    class="pill-btn pill-btn--dark-ghost"
+                    href={productPageUrls(primaryFeatured.slug)[locale]}
+                  >
+                    <span>{t.details}</span>
+                    <svg class="icon-arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                      <path
+                        d="M3 8h10M9 4l4 4-4 4"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </a>
+                </div>
+              </div>
+
+              <p class="flagship-card__desc">{primaryFeatured.cardDescription[locale]}</p>
+
+              {
+                flagshipShot && (
+                  <a
+                    class="flagship-card__window"
+                    href={productPageUrls(primaryFeatured.slug)[locale]}
+                    aria-label={t.learnMore(primaryFeatured.name)}
+                  >
+                    <img
+                      src={flagshipShot.src}
+                      width={flagshipShot.width}
+                      height={flagshipShot.height}
+                      alt={flagshipShot.alt}
+                      fetchpriority="high"
+                      decoding="async"
+                    />
+                  </a>
+                )
+              }
+            </article>
+
+            {
+              catalogProducts.length > 0 && (
+                <ul class="catalog-stack">
+                  {
+                    catalogProducts.map((product) => (
+                      <li class="catalog-stack__item">
+                        <a
+                          class="catalog-tile"
+                          href={productPageUrls(product.slug)[locale]}
+                          aria-label={t.learnMore(product.name)}
+                        >
+                          <img
+                            class="catalog-tile__icon"
+                            src={product.icon.src}
+                            width={product.icon.width}
+                            height={product.icon.height}
+                            alt=""
+                            decoding="async"
+                          />
+                          <div class="catalog-tile__body">
+                            <div class="catalog-tile__top">
+                              <h3>{product.name}</h3>
+                              <span class="catalog-tile__platform">{product.platform}</span>
+                            </div>
+                            <p>{product.cardDescription[locale]}</p>
+                            <span class="catalog-tile__more">
+                              <span>{t.details}</span>
+                              <svg class="icon-arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                                <path
+                                  d="M3 8h10M9 4l4 4-4 4"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="1.6"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                />
+                              </svg>
+                            </span>
+                          </div>
+                        </a>
+                      </li>
+                    ))
+                  }
+                </ul>
+              )
+            }
+          </div>
+        ) : (
+          <p class="empty-catalog">{t.emptyCatalog}</p>
+        )
+      }
+
+      {
+        extraFeatured.length > 0 && (
+          <div class="extra-featured-list">
+            {
+              extraFeatured.map((product) => (
+                <article class="featured-row-card">
+                  <div class="featured-row-card__copy">
+                    <div class="featured-row-card__id">
+                      <img
+                        class="catalog-tile__icon"
+                        src={product.icon.src}
+                        width={product.icon.width}
+                        height={product.icon.height}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <div>
+                        <h2>{product.name}</h2>
+                        <p class="featured-row-card__meta">{product.platform}</p>
+                      </div>
+                    </div>
+                    <p class="featured-row-card__desc">{product.tagline[locale]}</p>
+                    <div class="action-row">
+                      <a class="pill-btn pill-btn--primary" href={product.primaryAction.href}>
+                        <span>{product.primaryAction.label[locale]}</span>
+                      </a>
+                      <a class="pill-btn pill-btn--secondary" href={productPageUrls(product.slug)[locale]}>
+                        <span>{t.details}</span>
+                      </a>
+                    </div>
+                  </div>
+                  <a
+                    class="media-stage"
+                    href={productPageUrls(product.slug)[locale]}
+                    aria-label={t.learnMore(product.name)}
+                  >
+                    <img
+                      src={product.screenshot.src}
+                      width={product.screenshot.width}
+                      height={product.screenshot.height}
+                      alt={product.screenshot.alt[locale]}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </a>
+                </article>
               ))
             }
           </div>
@@ -68,62 +245,18 @@ const heroAccent = commaIndex >= 0 ? t.heroTitle.slice(commaIndex + 1).trimStart
       }
     </section>
 
-    <section class="apps-section" id="apps" aria-labelledby="apps-heading">
-      <h2 id="apps-heading">{t.apps}</h2>
-      {
-        products.length > 0 ? (
-          <ul class="product-grid">
-            {
-              products.map((product) => (
-                <li
-                  class={`product-card product-card--${product.slug}`}
-                  style={`--screenshot-ratio: ${product.screenshot.width} / ${product.screenshot.height}`}
-                >
-                  <a
-                    class="card-link"
-                    href={productPageUrls(product.slug)[locale]}
-                    aria-label={t.learnMore(product.name)}
-                  >
-                    <div class="screenshot-stage">
-                      <div class="shot-frame">
-                        <img
-                          src={product.screenshot.src}
-                          width={product.screenshot.width}
-                          height={product.screenshot.height}
-                          alt={product.screenshot.alt[locale]}
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </div>
-                    </div>
-                    <div class="card-copy">
-                      <div class="card-title">
-                        <img
-                          class="card-icon"
-                          src={product.icon.src}
-                          width={product.icon.width}
-                          height={product.icon.height}
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                        />
-                        <h3>{product.name}</h3>
-                      </div>
-                      <p class="card-description">{product.cardDescription[locale]}</p>
-                      <div class="card-meta">
-                        <span>{product.platform}</span>
-                        <span class="card-arrow" aria-hidden="true">→</span>
-                      </div>
-                    </div>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        ) : (
-          <p class="empty-catalog muted">{t.emptyCatalog}</p>
-        )
-      }
+    <section class="principles-band" aria-labelledby="principles-heading">
+      <h2 id="principles-heading">{t.principlesHeading}</h2>
+      <div class="principles-grid">
+        {
+          t.principles.map((item) => (
+            <article class="principle-cell">
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </article>
+          ))
+        }
+      </div>
     </section>
   </div>
 </Base>

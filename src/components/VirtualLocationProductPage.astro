@@ -1,15 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
 import type { Product } from '../data/products';
-import { xProfile } from '../data/social';
 import {
   virtualLocationLanding,
   virtualLocationMedia,
 } from '../data/virtualLocationLanding';
-import { guidePageUrls, pageUrls, productPageUrls, ui, type Locale } from '../i18n';
+import {
+  guidePageUrls,
+  htmlLang,
+  localeNames,
+  localePrefix,
+  locales,
+  pageUrls,
+  productPageUrls,
+  ui,
+  type Locale,
+} from '../i18n';
 import { guides, guideSlugs } from '../data/guides';
 import { productJsonLd } from '../lib/structuredData';
-import virtualLocationCss from '../styles/virtual-location.css?raw';
 
 interface Props {
   locale: Locale;
@@ -20,6 +28,7 @@ const { locale, product } = Astro.props;
 const copy = virtualLocationLanding[locale];
 const media = virtualLocationMedia[locale];
 const t = ui[locale];
+const alternates = productPageUrls(product.slug);
 const downloadAction = product.secondaryAction;
 
 if (product.slug !== 'virtual-location' || !downloadAction) {
@@ -32,12 +41,143 @@ const privacyHref = product.privacyUrls?.[locale] ?? pageUrls(product.slug, 'pri
 const termsHref = product.termsUrls?.[locale] ?? pageUrls(product.slug, 'terms')[locale];
 const refundHref = product.refundUrls?.[locale] ?? pageUrls(product.slug, 'refund')[locale];
 const refundMailto = 'mailto:leeden.dev@gmail.com';
-const footerLabel = `${t.privacy}, ${t.terms}, ${t.refund}, ${t.support}, X`;
-const guidesHeading = { en: 'Guides', 'zh-cn': '指南', 'zh-tw': '指南' }[locale];
-const miniFeatures = [
-  { copy: copy.features.move, media: media.move, crop: 'move' },
-  { copy: copy.features.joystick, media: media.joystick, crop: 'joystick' },
-  { copy: copy.features.batch, media: media.batch, crop: 'batch' },
+const homeHref = `${localePrefix(locale)}/#apps`;
+
+const stageCopy = {
+  en: {
+    backStudio: 'Eden',
+    guidesHeading: 'Guides',
+    playDemo: 'Play 18s demo',
+    pauseDemo: 'Pause',
+    pauseAnim: 'Pause',
+    playAnim: 'Play',
+    phoneBadge: 'Simulated GPS',
+    acts: [
+      { id: 'teleport', label: 'Teleport', caption: 'Pick any spot on Mac — iPhone jumps there over USB.' },
+      { id: 'move', label: 'Move', caption: 'Follow a route smoothly at walking or driving speed.' },
+      { id: 'joystick', label: 'Joystick', caption: 'Steer freely in real time with WASD or on-screen stick.' },
+      { id: 'batch', label: 'Multi-device', caption: 'Sync several connected iPhones and iPads together.' },
+    ],
+    bounds: { latMax: 37.826, latSpan: 0.088, lonMin: -122.502, lonSpan: 0.132 },
+    map: {
+      water: [
+        'M0,0 L100,0 L100,44 C85,41 76,27 62,23 C47,19 32,14 15,17 L0,24 Z',
+        'M84,38 L100,38 L100,100 L86,100 C82,80 86,58 84,38 Z',
+      ],
+      parks: [
+        'M12,24 L31,20 L34,34 L14,37 Z',
+        'M40,65 L58,64 L57,82 L39,80 Z',
+      ],
+      grid: 'M8,46 L84,46 M10,60 L84,60 M14,74 L84,74 M24,22 L24,94 M42,24 L42,94 M60,28 L60,94 M75,32 L75,94',
+      arterial: 'M18,5 L24,26 L60,36 L75,54 L73,94',
+    },
+    places: [
+      { id: 'gg', name: 'Golden Gate', x: 24, y: 26 },
+      { id: 'coit', name: 'Coit Tower', x: 60, y: 36 },
+      { id: 'ferry', name: 'Ferry Building', x: 75, y: 54 },
+      { id: 'dolores', name: 'Dolores Park', x: 48, y: 74 },
+    ],
+    syncedLabel: (n: number) => (n > 1 ? `${n} devices` : 'USB · iPhone'),
+  },
+  'zh-cn': {
+    backStudio: 'Eden',
+    guidesHeading: '使用指南',
+    playDemo: '播放 18 秒演示',
+    pauseDemo: '暂停',
+    pauseAnim: '暂停',
+    playAnim: '播放',
+    phoneBadge: '已模拟定位',
+    acts: [
+      { id: 'teleport', label: '选点传送', caption: '在 Mac 地图上点一下，iPhone 即刻同步到新位置。' },
+      { id: 'move', label: '沿路线移动', caption: '按步行或驾车速度沿路线平滑前进。' },
+      { id: 'joystick', label: '摇杆转向', caption: '用方向盘或 WASD 随时转向移动。' },
+      { id: 'batch', label: '多设备同步', caption: '勾选多台 iPhone / iPad，一起同步定位。' },
+    ],
+    /* Shanghai (Huangpu River & Suzhou Creek) */
+    bounds: { latMax: 31.262, latSpan: 0.068, lonMin: 121.425, lonSpan: 0.102 },
+    map: {
+      water: [
+        'M50,100 C57,82 67,66 66,48 C65,32 72,19 88,6 L98,10 C80,22 73,35 74,50 C75,68 65,84 60,100 Z',
+        'M0,21 C18,24 36,19 50,25 C58,28 63,26 68,24 L68,28 C62,30 56,31 48,28 C35,23 18,28 0,25 Z',
+      ],
+      parks: [
+        'M15,50 L27,48 L28,62 L16,64 Z',
+        'M38,38 L50,37 L51,51 L39,52 Z',
+        'M75,37 L87,36 L88,50 L76,51 Z',
+        'M80,68 L95,66 L96,86 L81,88 Z',
+      ],
+      grid: 'M6,38 L64,38 M6,56 L64,56 M6,74 L58,74 M75,54 L96,54 M21,26 L21,92 M44,24 L44,92 M61,28 L61,84 M79,22 L79,92',
+      arterial: 'M4,64 L21,56 L44,45 L61,32 L79,43 L96,56',
+    },
+    places: [
+      { id: 'jingan', name: '静安寺', x: 21, y: 56 },
+      { id: 'peoples', name: '人民广场', x: 44, y: 45 },
+      { id: 'bund', name: '外滩', x: 61, y: 32 },
+      { id: 'lujiazui', name: '陆家嘴', x: 79, y: 43 },
+    ],
+    syncedLabel: (n: number) => (n > 1 ? `${n} 台设备同步` : 'USB · iPhone'),
+  },
+  'zh-tw': {
+    backStudio: 'Eden',
+    guidesHeading: '使用指南',
+    playDemo: '播放 18 秒示範',
+    pauseDemo: '暫停',
+    pauseAnim: '暫停',
+    playAnim: '播放',
+    phoneBadge: '已模擬定位',
+    acts: [
+      { id: 'teleport', label: '選點傳送', caption: '在 Mac 地圖上點一下，iPhone 即刻同步到新位置。' },
+      { id: 'move', label: '沿路線移動', caption: '按步行或駕車速度沿路線平滑前進。' },
+      { id: 'joystick', label: '搖桿轉向', caption: '用方向盤或 WASD 隨時轉向移動。' },
+      { id: 'batch', label: '多裝置同步', caption: '勾選多台 iPhone / iPad，一起同步定位。' },
+    ],
+    /* Taipei (Tamsui River, Keelung River & Xinyi) */
+    bounds: { latMax: 25.074, latSpan: 0.062, lonMin: 121.488, lonSpan: 0.096 },
+    map: {
+      water: [
+        'M0,0 L17,0 C15,28 19,52 13,78 L8,100 L0,100 Z',
+        'M14,13 C36,9 56,15 74,11 C86,8 94,11 100,15 L100,21 C92,17 84,15 72,18 C54,22 36,16 15,20 Z',
+      ],
+      parks: [
+        'M32,48 L44,47 L45,60 L33,61 Z',
+        'M48,64 L62,63 L63,82 L49,83 Z',
+        'M73,47 L85,46 L86,60 L74,61 Z',
+      ],
+      grid: 'M16,34 L94,34 M16,52 L94,52 M14,70 L92,70 M24,18 L24,94 M40,18 L40,94 M56,18 L56,94 M78,18 L78,94',
+      arterial: 'M16,44 L96,44 M22,26 L38,54 L55,72 L79,53',
+    },
+    places: [
+      { id: 'dadaocheng', name: '大稻埕碼頭', x: 22, y: 26 },
+      { id: 'cks', name: '中正紀念堂', x: 38, y: 54 },
+      { id: 'daan', name: '大安森林公園', x: 55, y: 72 },
+      { id: 'taipei101', name: '台北 101', x: 79, y: 53 },
+    ],
+    syncedLabel: (n: number) => (n > 1 ? `${n} 台裝置同步` : 'USB · iPhone'),
+  },
+}[locale];
+
+const firstPlace = stageCopy.places[0];
+const firstLat = (stageCopy.bounds.latMax - (firstPlace.y / 100) * stageCopy.bounds.latSpan).toFixed(4);
+const firstLon = (stageCopy.bounds.lonMin + (firstPlace.x / 100) * stageCopy.bounds.lonSpan).toFixed(4);
+const routeDashD = stageCopy.places
+  .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`)
+  .join(' ');
+
+const animConfig = {
+  places: stageCopy.places,
+  acts: stageCopy.acts,
+  bounds: stageCopy.bounds,
+  synced1: stageCopy.syncedLabel(1),
+  synced3: stageCopy.syncedLabel(3),
+  pauseAnim: stageCopy.pauseAnim,
+  playAnim: stageCopy.playAnim,
+};
+
+const footerLinks = [
+  { label: t.privacy, href: privacyHref },
+  { label: t.terms, href: termsHref },
+  { label: t.refund, href: refundHref },
+  { label: t.support, href: supportHref },
 ];
 ---
 
@@ -45,208 +185,339 @@ const miniFeatures = [
   title={copy.meta.title}
   description={copy.meta.description}
   locale={locale}
-  alternates={productPageUrls(product.slug)}
-  jsonLd={productJsonLd(product, locale, productPageUrls(product.slug)[locale])}
+  alternates={alternates}
+  microsite={{
+    slug: product.slug,
+    name: product.name,
+    icon: product.icon,
+    links: [],
+  }}
+  hideHeader={true}
+  jsonLd={productJsonLd(product, locale, alternates[locale])}
   ogImage={{
     src: '/apps/virtual-location/share-1200x630.png',
     width: 1200,
     height: 630,
     alt: 'VirtualLocation Mac app with the Teleport map window',
   }}
-  bodyClass="vl-page"
+  footerContext={product.name}
+  footerNote={copy.version.requirements}
+  footerLinks={footerLinks}
 >
-  <div class="site-width vl-landing" id="top">
-    <style is:inline set:html={virtualLocationCss}></style>
-    <section class="vl-hero" aria-labelledby="vl-hero-title">
-      <div class="vl-hero-copy">
-        <div class="vl-product-lockup">
-          <img
-            class="vl-product-icon"
-            src={product.icon.src}
-            width="96"
-            height="96"
-            alt=""
-            fetchpriority="high"
-            decoding="async"
+  <div class="vlc-page" id="top">
+    <!-- Whisper-quiet top bar sitting directly on the canvas -->
+    <header class="vlc-topbar">
+      <a class="vlc-back" href={homeHref}>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+          <path
+            d="M12.5 8H3.5m4-4-4 4 4 4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
           />
-          <div>
-            <p class="vl-product-name">{product.name}</p>
-            <p class="vl-eyebrow">{copy.hero.eyebrow}</p>
-          </div>
-        </div>
-        <h1 id="vl-hero-title" class={`vl-hero-title vl-hero-title-${locale}`}>
-          {locale === 'en' ? copy.hero.title : (
-            <>
-              <span class="hero-title-lead">{locale === 'zh-cn' ? '在 Mac 上，设置' : '在 Mac 上，設定'}</span>{' '}
-              <span class="hero-title-product">iPhone 的</span><span class="hero-title-tail">{locale === 'zh-cn' ? '虚拟定位。' : '虛擬定位。'}</span>
-            </>
-          )}
-        </h1>
-        <p class="vl-hero-body">{copy.hero.body}</p>
-        <div class="vl-hero-actions">
-          <a class="vl-button vl-button-primary" href={downloadAction.href}>
-            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+        </svg>
+        <span>{stageCopy.backStudio}</span>
+      </a>
+
+      <nav class="lang-menu vlc-lang" aria-label={t.langMenuLabel}>
+        <details>
+          <summary>
+            <span>{localeNames[locale]}</span>
+            <svg
+              class="lang-chevron"
+              viewBox="0 0 12 12"
+              width="12"
+              height="12"
+              aria-hidden="true"
+              focusable="false"
+            >
               <path
-                d="M10 3v9m-3.5-3.5L10 12l3.5-3.5M4 15.5h12"
+                d="M2.5 4.25 6 7.75l3.5-3.5"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.8"
+                stroke-width="1.5"
                 stroke-linecap="round"
-                stroke-linejoin="round"></path>
+                stroke-linejoin="round"
+              />
             </svg>
-            {copy.version.download}
-          </a>
-          <a class="vl-button vl-button-secondary vl-button-vip" href={buyHref}>
-            {product.primaryAction.label[locale]}
-          </a>
-        </div>
-        <a class="vl-trust-link" href="#plans">{copy.hero.trust}</a>
+          </summary>
+          <ul>
+            {
+              locales.map((l) => (
+                <li>
+                  {l === locale ? (
+                    <span class="current" aria-current="true">
+                      {localeNames[l]}
+                    </span>
+                  ) : (
+                    <a
+                      href={alternates[l]}
+                      hreflang={htmlLang[l]}
+                      lang={l === 'zh-cn' ? 'zh-Hans' : l === 'zh-tw' ? 'zh-Hant' : 'en'}
+                      data-locale={l}
+                    >
+                      {localeNames[l]}
+                    </a>
+                  )}
+                </li>
+              ))
+            }
+          </ul>
+        </details>
+      </nav>
+    </header>
+
+    <!-- Single-Focus Centered Hero -->
+    <section class="vlc-hero" aria-labelledby="vl-hero-title">
+      <div class="vlc-hero__id">
+        <img
+          src={product.icon.src}
+          width="44"
+          height="44"
+          alt=""
+          fetchpriority="high"
+          decoding="async"
+        />
+        <span>{product.name}</span>
       </div>
 
-      <div class="vl-hero-media">
-        <div class="vl-hero-shot">
-          <img
-            src={media.teleport.src}
-            width={media.teleport.width}
-            height={media.teleport.height}
-            alt={media.teleport.heroAlt}
-            fetchpriority="high"
-            decoding="async"
-          />
+      <h1 id="vl-hero-title" class="vlc-hero__title">{copy.hero.title}</h1>
+      <p class="vlc-hero__body">{copy.hero.body}</p>
+
+      <div class="vlc-hero__actions">
+        <a class="pill-btn pill-btn--dark-ghost" href={downloadAction.href}>
+          <svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true" focusable="false">
+            <path
+              d="M9 2.5v8.5m-3.25-3.25L9 11l3.25-3.25M3.5 14h11"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>{copy.version.download}</span>
+        </a>
+        <a class="pill-btn pill-btn--vip" href={buyHref}>
+          <svg class="vlc-crown-icon" viewBox="0 0 20 16" width="15" height="13" aria-hidden="true" focusable="false">
+            <path
+              d="M2.2 13.5 1 4.2l4.5 3.3L10 2l4.5 5.5L19 4.2l-1.2 9.3a1 1 0 0 1-1 .85H3.2a1 1 0 0 1-1-.85Z"
+              fill="currentColor"
+            />
+          </svg>
+          <span>{product.primaryAction.label[locale]}</span>
+        </a>
+      </div>
+
+      <!-- Minimal, Uncluttered Mac + iPhone Feature Animation -->
+      <div class="vlc-stage" data-vlc-motion data-active-act="teleport">
+        <div class="vlc-stage__canvas" aria-hidden="true">
+          <!-- Minimalist Mac Map Window (Zero Sidebar/Toolbar Clutter) -->
+          <div class="vlc-mac">
+            <div class="vlc-mac__bar">
+              <div class="vlc-lights">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+              <span class="vlc-mac__mode" data-m-act-label>{stageCopy.acts[0].label}</span>
+              <span class="vlc-mac__coords" data-m-coords>{`${firstLat}, ${firstLon}`}</span>
+            </div>
+
+            <div class="vlc-map">
+              <svg class="vlc-map__svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <rect width="100" height="100" fill="#17202d" />
+                {stageCopy.map.water.map((d) => <path d={d} fill="#0f263b" />)}
+                {stageCopy.map.parks.map((d) => <path d={d} fill="#133831" />)}
+                <g stroke="#243144" stroke-width="0.6" fill="none">
+                  <path d={stageCopy.map.grid} />
+                </g>
+                <path d={stageCopy.map.arterial} stroke="#534836" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                <path
+                  class="vlc-route-dash"
+                  d={routeDashD}
+                  fill="none"
+                  stroke="#38bdf8"
+                  stroke-width="1.3"
+                  stroke-dasharray="2.4 1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  class="vlc-route-done"
+                  data-m-route
+                  d={`M ${firstPlace.x} ${firstPlace.y}`}
+                  fill="none"
+                  stroke="#2f80ff"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+
+              {
+                stageCopy.places.map((p, i) => (
+                  <span
+                    class={i === 0 ? 'vlc-spot is-on' : 'vlc-spot'}
+                    style={`left: ${p.x}%; top: ${p.y}%;`}
+                    data-m-spot={p.id}
+                  >
+                    <span class="vlc-spot__dot"></span>
+                    <span class="vlc-spot__name">{p.name}</span>
+                  </span>
+                ))
+              }
+
+              <div class="vlc-pin" data-m-pin style={`left: ${firstPlace.x}%; top: ${firstPlace.y}%;`}>
+                <span class="vlc-pin__halo"></span>
+                <span class="vlc-pin__cone" data-m-cone></span>
+                <span class="vlc-pin__dot"></span>
+              </div>
+
+              <!-- Joystick Overlay (only visible in Act 3) -->
+              <div class="vlc-joy" data-m-joy>
+                <span class="vlc-joy__knob" data-m-knob></span>
+              </div>
+
+              <!-- Pointer Cursor -->
+              <div class="vlc-cursor" data-m-cursor style={`left: ${firstPlace.x}%; top: ${firstPlace.y}%;`}>
+                <span class="vlc-cursor__ring"></span>
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                  <path
+                    d="M5.5 3.5v15.2l3.8-3.8 2.6 5.4 2.4-1.1-2.6-5.4h5.1L5.5 3.5Z"
+                    fill="#ffffff"
+                    stroke="#090d14"
+                    stroke-width="1.5"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clean Sync Pulse Line -->
+          <div class="vlc-link" data-m-beam>
+            <span class="vlc-link__track"></span>
+            <span class="vlc-link__pulse"></span>
+          </div>
+
+          <!-- Minimal Synced iPhone -->
+          <div class="vlc-phone">
+            <div class="vlc-phone__island"></div>
+            <div class="vlc-phone__screen">
+              <div class="vlc-phone__map">
+                <div class="vlc-phone__world" data-m-phone-world style={`transform: translate(${50 - firstPlace.x}%, ${50 - firstPlace.y}%);`}>
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <rect width="100" height="100" fill="#17202d" />
+                    {stageCopy.map.water.map((d) => <path d={d} fill="#0f263b" />)}
+                    {stageCopy.map.parks.map((d) => <path d={d} fill="#133831" />)}
+                    <g stroke="#243144" stroke-width="0.9" fill="none">
+                      <path d={stageCopy.map.grid} />
+                    </g>
+                    <path d={stageCopy.map.arterial} stroke="#534836" stroke-width="1.6" fill="none" />
+                  </svg>
+                </div>
+                <div class="vlc-phone__gps" data-m-gps>
+                  <span class="vlc-phone__halo"></span>
+                  <span class="vlc-phone__dot"></span>
+                </div>
+              </div>
+              <div class="vlc-phone__foot">
+                <span class="vlc-phone__tag" data-m-synced>{stageCopy.syncedLabel(1)}</span>
+                <strong data-m-phone-place>{stageCopy.places[0].name}</strong>
+              </div>
+            </div>
+          </div>
         </div>
-        <p class="vl-free-badge"><span aria-hidden="true"></span>{copy.hero.caption}</p>
+
+        <!-- Quiet Single-Line Caption + Subtle 4-Dot Progress -->
+        <div class="vlc-stage__meta">
+          <p class="vlc-stage__caption" data-m-caption>{stageCopy.acts[0].caption}</p>
+          <div class="vlc-stage__dots">
+            {
+              stageCopy.acts.map((act, i) => (
+                <button
+                  type="button"
+                  class={i === 0 ? 'vlc-dot is-active' : 'vlc-dot'}
+                  data-m-dot={i}
+                  aria-label={act.label}
+                >
+                  <span>{act.label}</span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <noscript>
+          <img class="vlc-noscript-img" src={media.teleport.src} width={media.teleport.width} height={media.teleport.height} alt={media.teleport.heroAlt} />
+        </noscript>
       </div>
     </section>
 
-    <section class="vl-section vl-demo" id="demo" aria-labelledby="vl-demo-title">
-      <div class="vl-section-heading">
+    <!-- Section 2: Clean 18s Real Screen Recording (Open, Single Focus) -->
+    <section class="vlc-section vlc-demo" id="demo" aria-labelledby="vl-demo-title">
+      <div class="vlc-section__head">
         <h2 id="vl-demo-title">{copy.demo.title}</h2>
         <p>{copy.demo.body}</p>
       </div>
-      <figure class="vl-demo-figure">
-        <div class="vl-hero-shot vl-demo-player">
-          <video
-            controls
-            muted
-            playsinline
-            preload="none"
-            width="1280"
-            height="720"
-            poster={media.demo.poster}
-            aria-labelledby="vl-demo-title"
-            aria-describedby="vl-demo-note"
-          >
-            <source src={media.demo.src} type="video/mp4" />
-            <a href={media.demo.src}>{copy.demo.open}</a>
-          </video>
-        </div>
-        <figcaption class="vl-demo-caption">
-          <p id="vl-demo-note">{copy.demo.note}</p>
+
+      <figure class="vlc-video-box">
+        <video
+          controls
+          muted
+          playsinline
+          preload="none"
+          width="1280"
+          height="720"
+          poster={media.demo.poster}
+          aria-labelledby="vl-demo-title"
+          aria-describedby="vl-demo-note"
+          data-vlx-video
+        >
+          <source src={media.demo.src} type="video/mp4" />
           <a href={media.demo.src}>{copy.demo.open}</a>
+        </video>
+        <figcaption>
+          <span id="vl-demo-note">{copy.demo.note}</span>
+          <a href={media.demo.src}>{copy.demo.open} ↗</a>
         </figcaption>
       </figure>
     </section>
 
-    <section class="vl-steps" aria-labelledby="vl-steps-title">
-      <div class="vl-steps-heading">
-        <p class="vl-section-kicker">{copy.steps.kicker}</p>
+    <!-- Section 3: Open 3-Step Setup (Zero Box Clutter) -->
+    <section class="vlc-section vlc-steps" aria-labelledby="vl-steps-title">
+      <div class="vlc-section__head">
         <h2 id="vl-steps-title">{copy.steps.title}</h2>
+        <p>
+          {copy.steps.note}
+          <a href={supportHref}>{t.support}</a>
+        </p>
       </div>
-      <ol class="vl-steps-list">
+
+      <ol class="vlc-steps__list">
         {
-          copy.steps.items.map((step, index) => (
+          copy.steps.items.map((step, i) => (
             <li>
-              <span class="vl-step-number" aria-hidden="true">{index + 1}</span>
+              <span class="vl-step-number" aria-hidden="true">{i + 1}</span>
               <p>{step}</p>
             </li>
           ))
         }
       </ol>
-      <p class="vl-setup-note">
-        {copy.steps.note}
-        <a href={supportHref}>{t.support}</a>
-      </p>
     </section>
 
-    <section class="vl-section" id="features" aria-labelledby="vl-features-title">
-      <div class="vl-section-heading">
-        <p class="vl-section-kicker">{copy.features.kicker}</p>
-        <h2 id="vl-features-title">{copy.features.title}</h2>
-        <p>{copy.features.intro}</p>
-      </div>
-
-      <article class="vl-feature-free">
-        <div class="vl-feature-free-copy">
-          <p class="vl-card-label">
-            <span class="vl-label-free">{copy.features.teleport.badge}</span>
-            {copy.features.teleport.name}
-          </p>
-          <h3>{copy.features.teleport.title}</h3>
-          <p>{copy.features.teleport.body}</p>
-          <p>{copy.features.teleport.detail}</p>
-          <a class="vl-text-link" href="#plans">
-            {copy.features.teleport.link}
-            <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" focusable="false">
-              <path
-                d="M4 9h10m-4-4 4 4-4 4"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"></path>
-            </svg>
-          </a>
-        </div>
-        <div class="vl-feature-free-shot">
-          <img
-            src={media.teleport.src}
-            width={media.teleport.width}
-            height={media.teleport.height}
-            alt={media.teleport.fullAlt}
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-      </article>
-
-      <div class="vl-feature-grid">
-        {
-          miniFeatures.map(({ copy: feature, media, crop }) => (
-            <article class={`vl-feature-mini vl-feature-mini-${crop}`}>
-              <div class={`vl-feature-mini-media vl-crop vl-crop-${crop}`}>
-                <img
-                  src={media.src}
-                  width={media.width}
-                  height={media.height}
-                  alt={media.alt}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div class="vl-feature-mini-body">
-                <p class="vl-card-label">
-                  <span class="vl-label-vip">{feature.badge}</span>
-                  {feature.name}
-                </p>
-                <h3>{feature.title}</h3>
-                <p>{feature.body}</p>
-                <p class="vl-interface-note">{feature.detail}</p>
-              </div>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
-    <section class="vl-section" id="plans" aria-labelledby="vl-plans-title">
-      <div class="vl-section-heading">
-        <p class="vl-section-kicker">{copy.plans.kicker}</p>
+    <!-- Section 4: Free vs VIP (The Only Two Cards on the Page) -->
+    <section class="vlc-section vlc-plans" id="plans" aria-labelledby="vl-plans-title">
+      <div class="vlc-section__head">
         <h2 id="vl-plans-title">{copy.plans.title}</h2>
         <p>{copy.plans.intro}</p>
       </div>
 
-      <div class="vl-plan-grid">
-        <article class="vl-plan-card">
+      <div class="vlc-plans__grid">
+        <article class="vlc-plan-card">
           <div>
             <p class="vl-plan-label">{copy.plans.free.label}</p>
             <p class="vl-plan-price">US$0</p>
@@ -255,15 +526,21 @@ const miniFeatures = [
           <ul class="vl-plan-list">
             {copy.plans.free.items.map((item) => <li>{item}</li>)}
           </ul>
-          <a class="vl-button vl-button-secondary vl-plan-button" href={downloadAction.href}>
+          <a class="pill-btn pill-btn--dark-ghost vl-plan-button" href={downloadAction.href}>
             {copy.version.download}
           </a>
         </article>
 
-        <article class="vl-plan-card vl-plan-vip" id="vip">
+        <article class="vlc-plan-card vlc-plan-card--vip" id="vip">
           <div>
-            <p class="vl-plan-label">
-              VIP <span>{copy.plans.vip.badge}</span>
+            <p class="vl-plan-label vlc-vip-label">
+              <svg class="vlc-crown-icon" viewBox="0 0 20 16" width="14" height="12" aria-hidden="true" focusable="false">
+                <path
+                  d="M2.2 13.5 1 4.2l4.5 3.3L10 2l4.5 5.5L19 4.2l-1.2 9.3a1 1 0 0 1-1 .85H3.2a1 1 0 0 1-1-.85Z"
+                  fill="currentColor"
+                />
+              </svg>
+              <span>VIP · {copy.plans.vip.badge}</span>
             </p>
             <p class="vl-plan-price">
               US$19.99 <small>{copy.plans.vip.priceSuffix}</small>
@@ -274,22 +551,28 @@ const miniFeatures = [
             {copy.plans.vip.items.map((item) => <li>{item}</li>)}
           </ul>
           <p class="vl-plan-note">{copy.plans.vip.note}</p>
-          <a class="vl-button vl-button-primary vl-plan-button vl-button-vip" href={buyHref}>
-            {product.primaryAction.label[locale]}
+          <a class="pill-btn pill-btn--vip vl-plan-button" href={buyHref}>
+            <svg class="vlc-crown-icon" viewBox="0 0 20 16" width="15" height="13" aria-hidden="true" focusable="false">
+              <path
+                d="M2.2 13.5 1 4.2l4.5 3.3L10 2l4.5 5.5L19 4.2l-1.2 9.3a1 1 0 0 1-1 .85H3.2a1 1 0 0 1-1-.85Z"
+                fill="currentColor"
+              />
+            </svg>
+            <span>{product.primaryAction.label[locale]}</span>
           </a>
         </article>
       </div>
-      <p class="vl-plan-note vl-plan-reassurance">
+
+      <p class="vlc-plans__reassurance">
         <a href={refundHref}>{copy.plans.reassurance.refund}</a>
-        <span> · </span>{copy.plans.reassurance.processor}
+        <span aria-hidden="true"> · </span>
+        <span>{copy.plans.reassurance.processor}</span>
       </p>
     </section>
 
-    <section class="vl-section" id="faq" aria-labelledby="vl-faq-title">
-      <div class="vl-section-heading">
-        <p class="vl-section-kicker">{copy.faq.kicker}</p>
-        <h2 id="vl-faq-title">{copy.faq.title}</h2>
-      </div>
+    <!-- Section 5: Calm Single-Column FAQ & Guides -->
+    <section class="vlc-section vlc-narrow" id="faq" aria-labelledby="vl-faq-title">
+      <h2 id="vl-faq-title" class="vlc-subhead">{copy.faq.title}</h2>
       <div class="vl-faq-list">
         {
           copy.faq.items.map((item) => (
@@ -323,60 +606,270 @@ const miniFeatures = [
       </div>
     </section>
 
-    <nav class="vl-guides" aria-labelledby="vl-guides-title">
-      <h2 id="vl-guides-title">{guidesHeading}</h2>
+    <nav class="vlc-section vlc-narrow vlc-guides" id="guides" aria-labelledby="vl-guides-title">
+      <h2 id="vl-guides-title" class="vlc-subhead">{stageCopy.guidesHeading}</h2>
       <ul>
         {
           guideSlugs.map((guideSlug) => (
             <li>
-              <a href={guidePageUrls(guideSlug)[locale]}>{guides[guideSlug][locale].h1}</a>
+              <a href={guidePageUrls(guideSlug)[locale]}>
+                <span>{guides[guideSlug][locale].h1}</span>
+                <svg class="icon-arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                  <path
+                    d="M3 8h10M9 4l4 4-4 4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
             </li>
           ))
         }
       </ul>
     </nav>
 
-    <section class="vl-section vl-closing-section" aria-labelledby="vl-closing-title">
-      <div class="vl-closing-panel">
-        <div class="vl-closing-copy">
-          <p class="vl-section-kicker">{copy.closing.kicker}</p>
+    <!-- Open Minimal Closing Row -->
+    <section class="vlc-closing" aria-labelledby="vl-closing-title">
+      <div class="vlc-closing__brand">
+        <img src={product.icon.src} width="56" height="56" alt="" decoding="sync" />
+        <div>
           <h2 id="vl-closing-title">{copy.closing.title}</h2>
           <p>{copy.closing.body}</p>
         </div>
-        <div class="vl-closing-actions">
-          <div class="vl-closing-buttons">
-            <a class="vl-button vl-button-primary" href={downloadAction.href}>
-              <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
-                <path
-                  d="M10 3v9m-3.5-3.5L10 12l3.5-3.5M4 15.5h12"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"></path>
-              </svg>
-              {copy.version.download}
-            </a>
-            <a class="vl-button vl-button-ink vl-button-vip" href={buyHref}>{copy.closing.buy}</a>
-          </div>
-        </div>
+      </div>
+      <div class="action-row">
+        <a class="pill-btn pill-btn--dark-ghost" href={downloadAction.href}>
+          <span>{copy.version.download}</span>
+        </a>
+        <a class="pill-btn pill-btn--vip" href={buyHref}>
+          <svg class="vlc-crown-icon" viewBox="0 0 20 16" width="15" height="13" aria-hidden="true" focusable="false">
+            <path
+              d="M2.2 13.5 1 4.2l4.5 3.3L10 2l4.5 5.5L19 4.2l-1.2 9.3a1 1 0 0 1-1 .85H3.2a1 1 0 0 1-1-.85Z"
+              fill="currentColor"
+            />
+          </svg>
+          <span>{copy.closing.buy}</span>
+        </a>
       </div>
     </section>
   </div>
 
-  <footer class="vl-site-footer" slot="footer">
-    <div class="site-width vl-footer-inner">
-      <p><strong>Eden</strong><span aria-hidden="true">/</span>{product.name}</p>
-      <nav class="vl-footer-links" aria-label={footerLabel}>
-        <a href={privacyHref}>{t.privacy}</a>
-        <a href={termsHref}>{t.terms}</a>
-        <a href={refundHref}>{t.refund}</a>
-        <a href={supportHref}>{t.support}</a>
-        <a href={xProfile.href} rel="me" aria-label={`X (${xProfile.handle})`}>X</a>
-      </nav>
-    </div>
-    <div class="site-width vl-footer-version">
-      <p>{copy.version.requirements}</p>
-    </div>
-  </footer>
+  <script define:vars={{ animConfig }}>
+    (() => {
+      const stage = document.querySelector('[data-vlc-motion]');
+      if (!stage) return;
+
+      const places = animConfig.places;
+      const acts = animConfig.acts;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const DURATIONS = [3.6, 4.0, 3.6, 3.2];
+      const TOTAL = DURATIONS.reduce((a, b) => a + b, 0);
+
+      const pinEl = stage.querySelector('[data-m-pin]');
+      const coneEl = stage.querySelector('[data-m-cone]');
+      const coordsEl = stage.querySelector('[data-m-coords]');
+      const actLabelEl = stage.querySelector('[data-m-act-label]');
+      const captionEl = stage.querySelector('[data-m-caption]');
+      const routeEl = stage.querySelector('[data-m-route]');
+      const cursorEl = stage.querySelector('[data-m-cursor]');
+      const knobEl = stage.querySelector('[data-m-knob]');
+      const beamEl = stage.querySelector('[data-m-beam]');
+      const phoneWorld = stage.querySelector('[data-m-phone-world]');
+      const phonePlace = stage.querySelector('[data-m-phone-place]');
+      const syncedEl = stage.querySelector('[data-m-synced]');
+      const gpsEl = stage.querySelector('[data-m-gps]');
+      const spots = Array.from(stage.querySelectorAll('[data-m-spot]'));
+      const dots = Array.from(stage.querySelectorAll('[data-m-dot]'));
+
+      let elapsed = 0;
+      let paused = reducedMotion;
+      let inView = true;
+      let lastTs = 0;
+      let lastPulse = '';
+
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+      const bounds = animConfig.bounds;
+      const xyToLatLon = (x, y) => ({
+        lat: bounds.latMax - (y / 100) * bounds.latSpan,
+        lon: bounds.lonMin + (x / 100) * bounds.lonSpan,
+      });
+
+      const nearest = (x, y) => {
+        let best = places[0];
+        let bestD = 999;
+        for (const p of places) {
+          const d = Math.hypot(p.x - x, p.y - y);
+          if (d < bestD) {
+            bestD = d;
+            best = p;
+          }
+        }
+        return best;
+      };
+
+      const pulse = (tag) => {
+        if (lastPulse === tag) return;
+        lastPulse = tag;
+        if (beamEl) {
+          beamEl.classList.remove('is-pulsing');
+          void beamEl.offsetWidth;
+          beamEl.classList.add('is-pulsing');
+        }
+        if (gpsEl) {
+          gpsEl.classList.remove('is-pulsing');
+          void gpsEl.offsetWidth;
+          gpsEl.classList.add('is-pulsing');
+        }
+      };
+
+      const setSpot = (id) => {
+        spots.forEach((s) => s.classList.toggle('is-on', s.getAttribute('data-m-spot') === id));
+      };
+
+      const setPos = (x, y, deg, name) => {
+        if (pinEl) {
+          pinEl.style.left = `${x.toFixed(2)}%`;
+          pinEl.style.top = `${y.toFixed(2)}%`;
+        }
+        if (coneEl && typeof deg === 'number') {
+          coneEl.style.transform = `translate(-50%, -100%) rotate(${deg.toFixed(1)}deg)`;
+        }
+        const ll = xyToLatLon(x, y);
+        if (coordsEl) coordsEl.textContent = `${ll.lat.toFixed(4)}, ${ll.lon.toFixed(4)}`;
+        if (phoneWorld) phoneWorld.style.transform = `translate(${(50 - x).toFixed(2)}%, ${(50 - y).toFixed(2)}%)`;
+        if (phonePlace) phonePlace.textContent = name;
+      };
+
+      const setCursor = (x, y, click, show) => {
+        if (!cursorEl) return;
+        cursorEl.style.opacity = show ? '1' : '0';
+        cursorEl.style.left = `${x.toFixed(2)}%`;
+        cursorEl.style.top = `${y.toFixed(2)}%`;
+        cursorEl.classList.toggle('is-clicking', click);
+      };
+
+      const render = (sec) => {
+        const tLoop = ((sec % TOTAL) + TOTAL) % TOTAL;
+        let acc = 0;
+        let idx = 0;
+        let local = 0;
+        for (let i = 0; i < DURATIONS.length; i++) {
+          if (tLoop < acc + DURATIONS[i] || i === DURATIONS.length - 1) {
+            idx = i;
+            local = clamp((tLoop - acc) / DURATIONS[i], 0, 1);
+            break;
+          }
+          acc += DURATIONS[i];
+        }
+        const act = acts[idx];
+        stage.setAttribute('data-active-act', act.id);
+        if (actLabelEl) actLabelEl.textContent = act.label;
+        if (captionEl) captionEl.textContent = act.caption;
+        dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
+        if (syncedEl) syncedEl.textContent = act.id === 'batch' ? animConfig.synced3 : animConfig.synced1;
+        if (knobEl) knobEl.style.transform = 'translate(0px, 0px)';
+
+        if (act.id === 'teleport') {
+          const p0 = places[0];
+          const p1 = places[2]; // Ferry Building
+          if (local < 0.42) {
+            const k = ease(local / 0.42);
+            setCursor(lerp(p0.x, p1.x, k), lerp(p0.y, p1.y, k), false, true);
+            setSpot(p0.id);
+            setPos(p0.x, p0.y, 0, p0.name);
+          } else {
+            const click = local < 0.56;
+            setCursor(p1.x, p1.y, click, true);
+            setSpot(p1.id);
+            setPos(p1.x, p1.y, 0, p1.name);
+            pulse('act-teleport');
+          }
+        } else if (act.id === 'move') {
+          setCursor(50, 10, false, false);
+          const segs = places.length - 1;
+          const prog = ease(local) * segs;
+          const si = Math.min(segs - 1, Math.floor(prog));
+          const lt = prog - si;
+          const a = places[si];
+          const b = places[si + 1];
+          const x = lerp(a.x, b.x, lt);
+          const y = lerp(a.y, b.y, lt);
+          const deg = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI + 90;
+          const n = nearest(x, y);
+          setSpot(n.id);
+          setPos(x, y, deg, n.name);
+          if (local > 0.08 && local < 0.14) pulse('act-move');
+          if (routeEl) {
+            const pts = [`M ${places[0].x} ${places[0].y}`];
+            for (let i = 1; i <= si; i++) pts.push(`L ${places[i].x} ${places[i].y}`);
+            pts.push(`L ${x.toFixed(2)} ${y.toFixed(2)}`);
+            routeEl.setAttribute('d', pts.join(' '));
+          }
+        } else if (act.id === 'joystick') {
+          setCursor(20, 70, false, false);
+          const angle = local * Math.PI * 1.6 - Math.PI * 0.3;
+          const x = 54 + Math.cos(angle) * 18;
+          const y = 52 + Math.sin(angle) * 14;
+          const vx = -Math.sin(angle);
+          const vy = Math.cos(angle);
+          const deg = (Math.atan2(vy, vx) * 180) / Math.PI + 90;
+          if (knobEl) knobEl.style.transform = `translate(${(vx * 18).toFixed(1)}px, ${(vy * 18).toFixed(1)}px)`;
+          const n = nearest(x, y);
+          setSpot(n.id);
+          setPos(x, y, deg, n.name);
+          if (local > 0.08 && local < 0.14) pulse('act-joy');
+        } else {
+          const target = places[1]; // Coit Tower
+          setCursor(target.x, target.y, local > 0.25 && local < 0.4, local < 0.55);
+          setSpot(target.id);
+          setPos(target.x, target.y, 0, target.name);
+          if (local > 0.3) pulse('act-batch');
+        }
+      };
+
+      dots.forEach((d, idx) => {
+        d.addEventListener('click', () => {
+          let off = 0;
+          for (let i = 0; i < idx; i++) off += DURATIONS[i];
+          elapsed = off + 0.05;
+          lastPulse = '';
+          render(elapsed);
+        });
+      });
+
+      window.__vlxSeek = (sec) => {
+        paused = true;
+        elapsed = sec;
+        lastPulse = '';
+        render(sec);
+      };
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(
+          (entries) => {
+            inView = entries[0]?.isIntersecting ?? true;
+          },
+          { threshold: 0.05 },
+        ).observe(stage);
+      }
+
+      const tick = (ts) => {
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+        lastTs = ts;
+        if (!paused && inView) {
+          elapsed = (elapsed + dt) % TOTAL;
+          render(elapsed);
+        }
+        requestAnimationFrame(tick);
+      };
+      render(0);
+      requestAnimationFrame(tick);
+    })();
+  </script>
 </Base>

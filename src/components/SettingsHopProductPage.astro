@@ -1,0 +1,566 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  localeNames,
+  localePrefix,
+  locales,
+  pageUrls,
+  productPageUrls,
+  ui,
+  type Locale,
+} from '../i18n';
+import { productJsonLd } from '../lib/structuredData';
+import type { Product } from '../data/products';
+
+interface Props {
+  locale: Locale;
+  product: Product;
+}
+
+const { locale, product } = Astro.props;
+const t = ui[locale];
+const alternates = productPageUrls(product.slug);
+const supportHref = product.supportUrls?.[locale] ?? pageUrls(product.slug)[locale];
+const privacyHref = product.privacyUrls?.[locale] ?? pageUrls(product.slug, 'privacy')[locale];
+const secondaryShot = product.secondaryScreenshot;
+const homeHref = `${localePrefix(locale)}/#apps`;
+
+const copy = {
+  en: {
+    backStudio: 'Eden',
+    spaceKey: 'Space',
+    placeholder: 'Search System Settings…',
+    query: 'night shift',
+    favoritesLabel: 'Favorites',
+    resultsLabel: 'Best Match',
+    settingsTitle: 'System Settings',
+    paneTitle: 'Displays',
+    paneSub: 'Night Shift',
+    paneToggle: 'Turn On Until Tomorrow',
+    paneSchedule: 'Schedule: Sunset to Sunrise',
+    paneTemp: 'Color Temperature',
+    galleryHeading: 'A closer look',
+    galleryBody: 'Focused search panel and real-time filtering, built natively for macOS.',
+    acts: [
+      { id: 'summon', label: 'Option-Space', caption: 'Press Option-Space anywhere — starred and recent panes sit right at the top.' },
+      { id: 'search', label: 'Instant filter', caption: 'Type a few letters like “night shift” to pinpoint the exact System Settings pane.' },
+      { id: 'jump', label: 'Land directly', caption: 'Hit Return to jump straight into Displays — no scrolling down a long sidebar.' },
+    ],
+    items: [
+      { id: 'displays', name: 'Displays', sub: 'Night Shift · True Tone · Resolution', match: true },
+      { id: 'bluetooth', name: 'Bluetooth', sub: 'Devices & audio accessories', match: false },
+      { id: 'sound', name: 'Sound', sub: 'Output, input & alert volume', match: false },
+      { id: 'network', name: 'Network', sub: 'Wi-Fi, VPN & Ethernet', match: false },
+    ],
+  },
+  'zh-cn': {
+    backStudio: 'Eden',
+    spaceKey: '空格',
+    placeholder: '搜索系统设置…',
+    query: '夜览',
+    favoritesLabel: '常用面板',
+    resultsLabel: '最佳匹配',
+    settingsTitle: '系统设置',
+    paneTitle: '显示器',
+    paneSub: '夜览',
+    paneToggle: '手动启用至明天',
+    paneSchedule: '定时：日落到日出',
+    paneTemp: '色温调节',
+    galleryHeading: '实机界面一览',
+    galleryBody: '原生 macOS 搜索浮窗与实时筛选，快捷键随时呼出。',
+    acts: [
+      { id: 'summon', label: 'Option-空格', caption: '在任何应用里按下 Option-空格，收藏和最近用过的面板就在最上面。' },
+      { id: 'search', label: '输入即筛', caption: '输入“夜览”等关键词，实时定位到对应的系统设置面板。' },
+      { id: 'jump', label: '回车直达', caption: '按一下回车直接打开「显示器 · 夜览」，告别翻找长侧边栏。' },
+    ],
+    items: [
+      { id: 'displays', name: '显示器', sub: '夜览 · 原彩显示 · 分辨率', match: true },
+      { id: 'bluetooth', name: '蓝牙', sub: '无线耳机与外设连接', match: false },
+      { id: 'sound', name: '声音', sub: '输出、输入与提示音', match: false },
+      { id: 'network', name: '网络', sub: 'Wi-Fi、VPN 与以太网', match: false },
+    ],
+  },
+  'zh-tw': {
+    backStudio: 'Eden',
+    spaceKey: '空白鍵',
+    placeholder: '搜尋系統設定…',
+    query: '夜覽',
+    favoritesLabel: '常用面板',
+    resultsLabel: '最佳符合',
+    settingsTitle: '系統設定',
+    paneTitle: '顯示器',
+    paneSub: '夜覽',
+    paneToggle: '手動啟用至明天',
+    paneSchedule: '排程：日落到日出',
+    paneTemp: '色溫調整',
+    galleryHeading: '實機介面一覽',
+    galleryBody: '原生 macOS 搜尋浮窗與即時篩選，快捷鍵隨時呼出。',
+    acts: [
+      { id: 'summon', label: 'Option-空白鍵', caption: '在任何 App 裡按下 Option-空白鍵，收藏和最近用過的面板就在最上方。' },
+      { id: 'search', label: '輸入即篩', caption: '輸入「夜覽」等關鍵字，即時定位到對應的系統設定面板。' },
+      { id: 'jump', label: '按 Return 直達', caption: '按一下 Return 直接開啟「顯示器 · 夜覽」，告別翻找長側邊欄。' },
+    ],
+    items: [
+      { id: 'displays', name: '顯示器', sub: '夜覽 · 原彩顯示 · 解析度', match: true },
+      { id: 'bluetooth', name: '藍牙', sub: '無線耳機與周邊裝置', match: false },
+      { id: 'sound', name: '聲音', sub: '輸出、輸入與提示聲', match: false },
+      { id: 'network', name: '網路', sub: 'Wi-Fi、VPN 與乙太網路', match: false },
+    ],
+  },
+}[locale];
+
+const animConfig = {
+  acts: copy.acts,
+  query: copy.query,
+  favoritesLabel: copy.favoritesLabel,
+  resultsLabel: copy.resultsLabel,
+};
+
+const footerLinks = [
+  { label: t.support, href: supportHref },
+  { label: t.privacy, href: privacyHref },
+];
+---
+
+<Base
+  title={`${product.name} — Eden`}
+  description={product.tagline[locale]}
+  locale={locale}
+  alternates={alternates}
+  microsite={{
+    slug: product.slug,
+    name: product.name,
+    icon: product.icon,
+    links: [],
+  }}
+  hideHeader={true}
+  jsonLd={productJsonLd(product, locale, alternates[locale])}
+  footerContext={product.name}
+  footerLinks={footerLinks}
+>
+  <div class="ms-page st-page" id="top">
+    <!-- Whisper-quiet top bar -->
+    <header class="ms-topbar">
+      <a class="ms-back" href={homeHref}>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+          <path
+            d="M12.5 8H3.5m4-4-4 4 4 4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>{copy.backStudio}</span>
+      </a>
+
+      <nav class="lang-menu ms-lang" aria-label={t.langMenuLabel}>
+        <details>
+          <summary>
+            <span>{localeNames[locale]}</span>
+            <svg
+              class="lang-chevron"
+              viewBox="0 0 12 12"
+              width="12"
+              height="12"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M2.5 4.25 6 7.75l3.5-3.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </summary>
+          <ul>
+            {
+              locales.map((l) => (
+                <li>
+                  {l === locale ? (
+                    <span class="current" aria-current="true">
+                      {localeNames[l]}
+                    </span>
+                  ) : (
+                    <a href={alternates[l]} data-locale-pick={l}>
+                      {localeNames[l]}
+                    </a>
+                  )}
+                </li>
+              ))
+            }
+          </ul>
+        </details>
+      </nav>
+    </header>
+
+    <!-- Single-Focus Centered Hero -->
+    <section class="ms-hero" aria-labelledby="st-title">
+      <div class="ms-hero__id">
+        <img
+          src={product.icon.src}
+          width="42"
+          height="42"
+          alt=""
+          fetchpriority="high"
+          decoding="async"
+        />
+        <span>{product.name}</span>
+      </div>
+
+      <h1 id="st-title" class="ms-hero__title">{product.tagline[locale]}</h1>
+      <p class="ms-hero__body">{product.cardDescription[locale]}</p>
+
+      <div class="ms-hero__actions">
+        <a class="pill-btn pill-btn--primary" href={product.primaryAction.href}>
+          <span>{product.primaryAction.label[locale]}</span>
+        </a>
+        <a class="pill-btn pill-btn--secondary" href={supportHref}>{t.support}</a>
+      </div>
+
+      <!-- Uncluttered Self-Playing Spotlight -> System Settings Animation -->
+      <div class="ms-stage st-stage" data-st-motion data-active-act="summon">
+        <div class="st-stage__canvas" aria-hidden="true">
+          <!-- Floating Hotkey Cue -->
+          <div class="st-keys" data-st-keys>
+            <kbd data-st-k-opt>⌥</kbd>
+            <kbd data-st-k-space>{copy.spaceKey}</kbd>
+            <span class="st-keys__sep">→</span>
+            <kbd data-st-k-ret>↩</kbd>
+          </div>
+
+          <div class="st-workspace">
+            <!-- Left: SettingsHop Spotlight Panel -->
+            <div class="st-hud" data-st-hud>
+              <div class="st-hud__search">
+                <svg viewBox="0 0 20 20" width="16" height="16" class="st-hud__mag">
+                  <circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7" />
+                  <path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span class="st-hud__query" data-st-query>{copy.placeholder}</span>
+                <span class="st-hud__caret" data-st-caret></span>
+              </div>
+
+              <div class="st-hud__label" data-st-list-label>{copy.favoritesLabel}</div>
+
+              <ul class="st-hud__list">
+                {
+                  copy.items.map((item, idx) => (
+                    <li
+                      class={idx === 0 ? 'st-hud__row is-selected' : 'st-hud__row'}
+                      data-st-row={item.id}
+                      data-st-match={item.match ? '1' : '0'}
+                    >
+                      <span class="st-hud__badge" data-st-badge={item.id}></span>
+                      <span class="st-hud__text">
+                        <strong>{item.name}</strong>
+                        <small>{item.sub}</small>
+                      </span>
+                      <kbd class="st-hud__ret">↩</kbd>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+
+            <!-- Clean Connector -->
+            <div class="st-beam" data-st-beam>
+              <span class="st-beam__line"></span>
+              <span class="st-beam__pulse"></span>
+            </div>
+
+            <!-- Right: Target macOS System Settings Pane -->
+            <div class="st-sys" data-st-sys>
+              <div class="st-sys__bar">
+                <span class="st-sys__dots">
+                  <i></i><i></i><i></i>
+                </span>
+                <span class="st-sys__title">{copy.settingsTitle}</span>
+                <span></span>
+              </div>
+              <div class="st-sys__body">
+                <div class="st-sys__head">
+                  <span class="st-sys__icon"></span>
+                  <div>
+                    <strong>{copy.paneTitle}</strong>
+                    <span>{copy.paneSub}</span>
+                  </div>
+                </div>
+
+                <div class="st-sys__card">
+                  <div class="st-sys__row">
+                    <span>{copy.paneSchedule}</span>
+                    <span class="st-sys__pill">22:00 – 07:00</span>
+                  </div>
+                  <div class="st-sys__row">
+                    <span>{copy.paneToggle}</span>
+                    <span class="st-sys__switch" data-st-switch><i></i></span>
+                  </div>
+                  <div class="st-sys__slider-row">
+                    <span>{copy.paneTemp}</span>
+                    <div class="st-sys__track">
+                      <span class="st-sys__fill"></span>
+                      <span class="st-sys__thumb"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiet Single-Line Caption + 3 Minimal Mode Pills -->
+        <div class="ms-stage__meta">
+          <p class="ms-stage__caption" data-st-caption>{copy.acts[0].caption}</p>
+          <div class="ms-stage__dots">
+            {
+              copy.acts.map((act, i) => (
+                <button
+                  type="button"
+                  class={i === 0 ? 'ms-dot is-active' : 'ms-dot'}
+                  data-st-dot={i}
+                  aria-label={act.label}
+                >
+                  <span>{act.label}</span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <noscript>
+          <img
+            class="ms-noscript-img"
+            src={product.screenshot.src}
+            width={product.screenshot.width}
+            height={product.screenshot.height}
+            alt={product.screenshot.alt[locale]}
+          />
+        </noscript>
+      </div>
+    </section>
+
+    <!-- Open 3-Column Feature Strip (No Boxes) -->
+    <section class="ms-section" id="features" aria-labelledby="st-features-title">
+      <div class="ms-section__head">
+        <h2 id="st-features-title">{t.features}</h2>
+      </div>
+      <ul class="ms-features-list">
+        {
+          product.features.map((feature, i) => (
+            <li>
+              <span class="ms-feature-num" aria-hidden="true">0{i + 1}</span>
+              <h3>{feature.title[locale]}</h3>
+              <p>{feature.description[locale]}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- Clean Real App Screenshots -->
+    <section class="ms-section" aria-labelledby="st-gallery-title">
+      <div class="ms-section__head">
+        <h2 id="st-gallery-title">{copy.galleryHeading}</h2>
+        <p>{copy.galleryBody}</p>
+      </div>
+      <div class="ms-gallery">
+        <figure class="ms-shot">
+          <img
+            src={product.screenshot.src}
+            width={product.screenshot.width}
+            height={product.screenshot.height}
+            alt={product.screenshot.alt[locale]}
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+        {
+          secondaryShot && (
+            <figure class="ms-shot">
+              <img
+                src={secondaryShot.src}
+                width={secondaryShot.width}
+                height={secondaryShot.height}
+                alt={secondaryShot.alt[locale]}
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          )
+        }
+      </div>
+    </section>
+
+    <!-- Open Minimal Closing Row -->
+    <section class="ms-closing" aria-labelledby="st-closing-title">
+      <div class="ms-closing__brand">
+        <img
+          src={product.icon.src}
+          width="56"
+          height="56"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        <div>
+          <h2 id="st-closing-title">{product.name}</h2>
+          <p>{product.tagline[locale]}</p>
+        </div>
+      </div>
+      <div class="action-row">
+        <a class="pill-btn pill-btn--primary" href={product.primaryAction.href}>
+          <span>{product.primaryAction.label[locale]}</span>
+        </a>
+        <a class="pill-btn pill-btn--secondary" href={supportHref}>{t.support}</a>
+      </div>
+    </section>
+  </div>
+
+  <script define:vars={{ animConfig }}>
+    (() => {
+      const stage = document.querySelector('[data-st-motion]');
+      if (!stage) return;
+
+      const acts = animConfig.acts;
+      const queryStr = animConfig.query;
+      const placeholder = stage.querySelector('[data-st-query]')?.textContent || '';
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const DURATIONS = [2.8, 3.6, 3.2];
+      const TOTAL = DURATIONS.reduce((a, b) => a + b, 0);
+
+      const queryEl = stage.querySelector('[data-st-query]');
+      const labelEl = stage.querySelector('[data-st-list-label]');
+      const captionEl = stage.querySelector('[data-st-caption]');
+      const kOpt = stage.querySelector('[data-st-k-opt]');
+      const kSpace = stage.querySelector('[data-st-k-space]');
+      const kRet = stage.querySelector('[data-st-k-ret]');
+      const beamEl = stage.querySelector('[data-st-beam]');
+      const sysEl = stage.querySelector('[data-st-sys]');
+      const switchEl = stage.querySelector('[data-st-switch]');
+      const rows = Array.from(stage.querySelectorAll('[data-st-row]'));
+      const dots = Array.from(stage.querySelectorAll('[data-st-dot]'));
+
+      let elapsed = 0;
+      let paused = reducedMotion;
+      let inView = true;
+      let lastTs = 0;
+      let lastPulse = '';
+
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+      const render = (sec) => {
+        const tLoop = ((sec % TOTAL) + TOTAL) % TOTAL;
+        let acc = 0;
+        let idx = 0;
+        let local = 0;
+        for (let i = 0; i < DURATIONS.length; i++) {
+          if (tLoop < acc + DURATIONS[i] || i === DURATIONS.length - 1) {
+            idx = i;
+            local = clamp((tLoop - acc) / DURATIONS[i], 0, 1);
+            break;
+          }
+          acc += DURATIONS[i];
+        }
+
+        const act = acts[idx];
+        stage.setAttribute('data-active-act', act.id);
+        if (captionEl) captionEl.textContent = act.caption;
+        dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
+
+        const pressHotkey = act.id === 'summon' && local < 0.35;
+        const pressReturn = act.id === 'jump' && local < 0.28;
+        if (kOpt) kOpt.classList.toggle('is-down', pressHotkey);
+        if (kSpace) kSpace.classList.toggle('is-down', pressHotkey);
+        if (kRet) kRet.classList.toggle('is-down', pressReturn);
+
+        if (act.id === 'summon') {
+          if (queryEl) {
+            queryEl.textContent = placeholder;
+            queryEl.classList.add('is-placeholder');
+          }
+          if (labelEl) labelEl.textContent = animConfig.favoritesLabel;
+          rows.forEach((r, i) => {
+            r.classList.remove('is-filtered');
+            r.classList.toggle('is-selected', i === 0);
+          });
+          if (sysEl) sysEl.classList.remove('is-active');
+          if (switchEl) switchEl.classList.remove('is-on');
+        } else if (act.id === 'search') {
+          const chars = Math.max(1, Math.round(clamp(local / 0.65, 0, 1) * queryStr.length));
+          if (queryEl) {
+            queryEl.textContent = queryStr.slice(0, chars);
+            queryEl.classList.remove('is-placeholder');
+          }
+          if (labelEl) labelEl.textContent = animConfig.resultsLabel;
+          const filtered = local > 0.25;
+          rows.forEach((r) => {
+            const isMatch = r.getAttribute('data-st-match') === '1';
+            r.classList.toggle('is-filtered', filtered && !isMatch);
+            r.classList.toggle('is-selected', isMatch);
+          });
+          if (sysEl) sysEl.classList.remove('is-active');
+          if (switchEl) switchEl.classList.remove('is-on');
+        } else {
+          if (queryEl) {
+            queryEl.textContent = queryStr;
+            queryEl.classList.remove('is-placeholder');
+          }
+          if (labelEl) labelEl.textContent = animConfig.resultsLabel;
+          rows.forEach((r) => {
+            const isMatch = r.getAttribute('data-st-match') === '1';
+            r.classList.toggle('is-filtered', !isMatch);
+            r.classList.toggle('is-selected', isMatch);
+          });
+          const arrived = local > 0.22;
+          if (sysEl) sysEl.classList.toggle('is-active', arrived);
+          if (switchEl) switchEl.classList.toggle('is-on', local > 0.48);
+          if (arrived && lastPulse !== 'jump' && beamEl) {
+            lastPulse = 'jump';
+            beamEl.classList.remove('is-pulsing');
+            void beamEl.offsetWidth;
+            beamEl.classList.add('is-pulsing');
+          }
+        }
+        if (act.id !== 'jump') lastPulse = '';
+      };
+
+      dots.forEach((d, idx) => {
+        d.addEventListener('click', () => {
+          let off = 0;
+          for (let i = 0; i < idx; i++) off += DURATIONS[i];
+          elapsed = off + 0.1;
+          lastPulse = '';
+          render(elapsed);
+        });
+      });
+
+      const tick = (ts) => {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.08, (ts - lastTs) / 1000);
+        lastTs = ts;
+        if (!paused && inView) {
+          elapsed = (elapsed + dt) % TOTAL;
+          render(elapsed);
+        }
+        requestAnimationFrame(tick);
+      };
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(
+          (entries) => {
+            inView = entries[0]?.isIntersecting ?? true;
+          },
+          { threshold: 0.15 }
+        ).observe(stage);
+      }
+
+      render(reducedMotion ? DURATIONS[0] + DURATIONS[1] + 1.4 : 0);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</Base>

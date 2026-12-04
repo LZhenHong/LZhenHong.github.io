@@ -1,5 +1,8 @@
 ---
+import AmericanoProductPage from '../../../components/AmericanoProductPage.astro';
 import ProductPage from '../../../components/ProductPage.astro';
+import SettingsHopProductPage from '../../../components/SettingsHopProductPage.astro';
+import StoreHopProductPage from '../../../components/StoreHopProductPage.astro';
 import VirtualLocationProductPage from '../../../components/VirtualLocationProductPage.astro';
 import { getProducts } from '../../../data/products';
 import { defaultLocale, locales, type Locale } from '../../../i18n';
@@ -22,6 +25,12 @@ const { locale, product } = Astro.props;
 {
   product.slug === 'virtual-location' ? (
     <VirtualLocationProductPage locale={locale} product={product} />
+  ) : product.slug === 'storehop' ? (
+    <StoreHopProductPage locale={locale} product={product} />
+  ) : product.slug === 'americano' ? (
+    <AmericanoProductPage locale={locale} product={product} />
+  ) : product.slug === 'settingshop' ? (
+    <SettingsHopProductPage locale={locale} product={product} />
   ) : (
     <ProductPage locale={locale} product={product} />
   )

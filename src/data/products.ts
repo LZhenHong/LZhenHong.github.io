@@ -2,6 +2,8 @@ import { existsSync } from 'node:fs';
 import { locales, type Locale } from '../i18n';
 import release from './virtualLocationRelease.json';
 
+const vlMinMacOS = release.minimumSystemVersion.replace(/\.0$/, '');
+
 type LocalizedText = Record<Locale, string>;
 
 interface ProductAsset {
@@ -22,8 +24,10 @@ interface ProductAction {
 
 export interface Product {
   slug: 'americano' | 'settingshop' | 'storehop' | 'virtual-location';
+  tier: 'featured' | 'catalog';
   name: string;
   platform: 'macOS' | 'macOS · iOS · iPadOS';
+  bridgeNote: LocalizedText;
   cardDescription: LocalizedText;
   tagline: LocalizedText;
   icon: ProductAsset;
@@ -39,22 +43,27 @@ export interface Product {
   features: [ProductFeature, ProductFeature, ProductFeature];
 }
 
-// Source order is the curated homepage order; do not alphabetize this list.
+// Source order is the curated homepage order within each priority tier.
 const products: Product[] = [
-
   {
     slug: 'virtual-location',
+    tier: 'featured',
     name: 'VirtualLocation',
     platform: 'macOS',
+    bridgeNote: {
+      en: 'Free USB Teleport · VIP US$19.99',
+      'zh-cn': '免费 USB 传送 · VIP US$19.99',
+      'zh-tw': '免費 USB 傳送 · VIP US$19.99',
+    },
     cardDescription: {
-      en: 'Set a virtual location on a connected iPhone or iPad.',
-      'zh-cn': '为连接到 Mac 的 iPhone 或 iPad 设置虚拟定位。',
-      'zh-tw': '為連接 Mac 的 iPhone 或 iPad 設定虛擬定位。',
+      en: 'Plug in your iPhone or iPad, pick a spot on the map, and teleport from Mac—no developer tools required.',
+      'zh-cn': '接上数据线，在 Mac 地图上点选位置即可为 iPhone 或 iPad 设置虚拟定位，无需安装 Xcode。',
+      'zh-tw': '接上連接線，在 Mac 地圖上點選位置即可為 iPhone 或 iPad 設定虛擬定位，無需安裝 Xcode。',
     },
     tagline: {
-      en: 'Set a virtual location on your iPhone or iPad, right from your Mac.',
-      'zh-cn': '在 Mac 上为 iPhone 或 iPad 设置虚拟定位。',
-      'zh-tw': '在 Mac 上為 iPhone 或 iPad 設定虛擬定位。',
+      en: 'Set a virtual location on your iPhone or iPad straight from your Mac—free over USB.',
+      'zh-cn': '在 Mac 上为 iPhone 或 iPad 设置虚拟定位，单设备 USB 传送免费使用。',
+      'zh-tw': '在 Mac 上為 iPhone 或 iPad 設定虛擬定位，單裝置 USB 傳送免費使用。',
     },
     icon: { src: '/apps/virtual-location/icon.webp', width: 1024, height: 1024 },
     screenshot: {
@@ -78,9 +87,9 @@ const products: Product[] = [
     secondaryAction: {
       href: release.downloadURL,
       label: {
-        en: 'Download for Mac',
-        'zh-cn': '下载 Mac 版',
-        'zh-tw': '下載 Mac 版',
+        en: `Download ${release.version} (macOS ${vlMinMacOS}+)`,
+        'zh-cn': `下载 ${release.version}（macOS ${vlMinMacOS}+）`,
+        'zh-tw': `下載 ${release.version}（macOS ${vlMinMacOS}+）`,
       },
     },
     supportUrls: {
@@ -107,25 +116,25 @@ const products: Product[] = [
       {
         title: {
           en: 'Teleport, for free',
-          'zh-cn': '免费传送',
-          'zh-tw': '免費傳送',
+          'zh-cn': '单设备 USB 免费传送',
+          'zh-tw': '單裝置 USB 免費傳送',
         },
         description: {
-          en: 'Teleport one connected iPhone or iPad over USB for free — no Xcode needed. Wi-Fi Teleport is a VIP feature.',
-          'zh-cn': '通过 USB 免费为单台已连接的 iPhone 或 iPad 设置虚拟定位，Mac 无需安装 Xcode；通过 Wi-Fi 传送属于 VIP 功能。',
-          'zh-tw': '透過 USB 免費為單台已連接的 iPhone 或 iPad 設定虛擬定位，Mac 無需安裝 Xcode；透過 Wi-Fi 傳送屬於 VIP 功能。',
+          en: 'Teleport one connected iPhone or iPad over USB for free—no Xcode needed. Wi-Fi Teleport is included in VIP.',
+          'zh-cn': '通过 USB 免费为单台已连接的 iPhone 或 iPad 设置虚拟定位，Mac 无需安装 Xcode；Wi-Fi 传送属于 VIP 功能。',
+          'zh-tw': '透過 USB 免費為單台已連接的 iPhone 或 iPad 設定虛擬定位，Mac 無需安裝 Xcode；Wi-Fi 傳送屬於 VIP 功能。',
         },
       },
       {
         title: {
           en: 'Move or take the joystick',
-          'zh-cn': '移动或摇杆控制',
-          'zh-tw': '移動或搖桿控制',
+          'zh-cn': '沿路线移动或摇杆控制',
+          'zh-tw': '沿路線移動或搖桿控制',
         },
         description: {
-          en: 'Follow a route with Move, or drive in real time with Joystick — both are VIP features.',
-          'zh-cn': '使用「移动」沿路线前进，或用「摇杆」实时控制；两种模式均为 VIP 功能。',
-          'zh-tw': '使用「移動」沿路線前進，或用「搖桿」即時控制；兩種模式皆為 VIP 功能。',
+          en: 'Follow a route with Move, or steer in real time with Joystick—both unlock with a one-time VIP license.',
+          'zh-cn': '使用“移动”沿规划路线前进，或用“摇杆”实时转向，两种模式均包含在一次买断的 VIP 中。',
+          'zh-tw': '使用「移動」沿規劃路線前進，或用「搖桿」即時轉向，兩種模式皆包含在一次買斷的 VIP 中。',
         },
       },
       {
@@ -135,9 +144,9 @@ const products: Product[] = [
           'zh-tw': '批次控制多台裝置',
         },
         description: {
-          en: 'Teleport or move a selected group of devices together with VIP batch controls.',
-          'zh-cn': '通过 VIP 批量功能，同时传送或移动多台选定的设备。',
-          'zh-tw': '透過 VIP 批次功能，同時傳送或移動多台選定的裝置。',
+          en: 'Select several connected iPhones or iPads and teleport or move them together with VIP batch controls.',
+          'zh-cn': '勾选多台已连接的 iPhone 或 iPad，通过 VIP 批量功能同时传送或沿路线移动。',
+          'zh-tw': '勾選多台已連接的 iPhone 或 iPad，透過 VIP 批次功能同時傳送或沿路線移動。',
         },
       },
     ],
@@ -145,17 +154,23 @@ const products: Product[] = [
 
   {
     slug: 'storehop',
+    tier: 'catalog',
     name: 'StoreHop',
     platform: 'macOS · iOS · iPadOS',
+    bridgeNote: {
+      en: 'App Store · Apple ID untouched',
+      'zh-cn': 'App Store · 不改账号地区',
+      'zh-tw': 'App Store · 不改帳號地區',
+    },
     cardDescription: {
-      en: 'Browse other regional App Store storefronts without changing your Apple ID region.',
-      'zh-cn': '无需更改 Apple ID 地区，即可浏览其他地区的 App Store 商店。',
-      'zh-tw': '無需更改 Apple ID 地區，即可瀏覽其他地區的 App Store 商店。',
+      en: 'Check another country’s App Store charts and listings without signing out or changing your Apple ID region.',
+      'zh-cn': '不用退出账号，也不必修改 Apple ID 地区，直接切换浏览其他国家与地区的 App Store 商店。',
+      'zh-tw': '不用登出帳號，也不必修改 Apple ID 地區，直接切換瀏覽其他國家與地區的 App Store 商店。',
     },
     tagline: {
-      en: 'Explore App Store storefronts around the world while your Apple ID stays put.',
-      'zh-cn': '浏览世界各地的 App Store 商店，Apple ID 地区保持不变。',
-      'zh-tw': '瀏覽世界各地的 App Store 商店，Apple ID 地區保持不變。',
+      en: 'Visit any regional App Store storefront while your Apple ID region stays untouched.',
+      'zh-cn': '随时逛遍世界各地的 App Store 商店，你的 Apple ID 地区原封不动。',
+      'zh-tw': '隨時逛遍世界各地的 App Store 商店，你的 Apple ID 地區原封不動。',
     },
     icon: { src: '/apps/storehop/icon.webp', width: 1024, height: 1024 },
     screenshot: {
@@ -173,13 +188,13 @@ const products: Product[] = [
       width: 736,
       height: 1600,
       alt: {
-        en: 'StoreHop on iPhone, showing search results for ‘land’ in a list of App Store countries and regions.',
-        'zh-cn': 'iPhone 上的 StoreHop，搜索‘land’后显示匹配的 App Store 国家和地区。',
-        'zh-tw': 'iPhone 上的 StoreHop，搜尋‘land’後顯示符合的 App Store 國家與地區。',
+        en: 'StoreHop on iPhone, showing search results for “land” in a list of App Store countries and regions.',
+        'zh-cn': 'iPhone 上的 StoreHop，搜索“land”后显示匹配的 App Store 国家和地区。',
+        'zh-tw': 'iPhone 上的 StoreHop，搜尋「land」後顯示符合的 App Store 國家與地區。',
       },
     },
     featureChips: {
-      en: ['Siri', 'Spotlight', 'Shortcuts', 'widgets', 'Control Center'],
+      en: ['Siri', 'Spotlight', 'Shortcuts', 'Widgets', 'Control Center'],
       'zh-cn': ['Siri', 'Spotlight', '快捷指令', '小组件', '控制中心'],
       'zh-tw': ['Siri', 'Spotlight', '捷徑', '小工具', '控制中心'],
     },
@@ -194,38 +209,38 @@ const products: Product[] = [
     features: [
       {
         title: {
-          en: 'Browse other regions',
-          'zh-cn': '浏览其他地区',
-          'zh-tw': '瀏覽其他地區',
+          en: 'Your Apple ID stays put',
+          'zh-cn': '不动你的 Apple ID 地区',
+          'zh-tw': '不動你的 Apple ID 地區',
         },
         description: {
-          en: 'Open another regional storefront without changing your Apple ID’s country or region.',
-          'zh-cn': '无需更改 Apple ID 的国家或地区，即可打开其他地区的商店。',
-          'zh-tw': '無需更改 Apple ID 的國家或地區，即可打開其他地區的商店。',
+          en: 'Jump straight into another country’s App Store storefront without altering account settings or subscriptions.',
+          'zh-cn': '直接打开其他国家或地区的 App Store 页面，无需更改账号地区，也不会影响现有订阅。',
+          'zh-tw': '直接打開其他國家或地區的 App Store 頁面，無需更改帳號地區，也不會影響現有訂閱。',
         },
       },
       {
         title: {
-          en: 'Quick switching',
-          'zh-cn': '快速切换',
-          'zh-tw': '快速切換',
+          en: 'One tap back home',
+          'zh-cn': '一键切回常用地区',
+          'zh-tw': '一鍵切回常用地區',
         },
         description: {
-          en: 'Set a Primary storefront and use Recent or Previous Storefront to go back.',
-          'zh-cn': '设置常用商店地区，并通过最近记录或“上一个商店地区”返回。',
-          'zh-tw': '設定常用商店地區，並透過最近記錄或「上一個商店地區」返回。',
+          en: 'Pin a Primary storefront and hop back anytime with Recent or Previous Storefront.',
+          'zh-cn': '设好常用商店地区，随时通过最近记录或“上一个商店地区”立刻返回。',
+          'zh-tw': '設好常用商店地區，隨時透過最近記錄或「上一個商店地區」立刻返回。',
         },
       },
       {
         title: {
-          en: 'Where you need it',
-          'zh-cn': '多种入口',
-          'zh-tw': '多種入口',
+          en: 'Right where you reach',
+          'zh-cn': '融入系统常用入口',
+          'zh-tw': '融入系統常用入口',
         },
         description: {
-          en: 'Use Siri, Spotlight, Shortcuts, widgets, and Control Center.',
-          'zh-cn': '可通过 Siri、Spotlight、快捷指令、小组件和控制中心使用。',
-          'zh-tw': '可透過 Siri、Spotlight、捷徑、小工具和控制中心使用。',
+          en: 'Trigger storefront switches from Siri, Spotlight, Shortcuts, widgets, and Control Center.',
+          'zh-cn': '支持通过 Siri、Spotlight、快捷指令、桌面小组件和控制中心随手呼出。',
+          'zh-tw': '支援透過 Siri、Spotlight、捷徑、桌面小工具和控制中心隨手呼出。',
         },
       },
     ],
@@ -233,17 +248,23 @@ const products: Product[] = [
 
   {
     slug: 'americano',
+    tier: 'catalog',
     name: 'Americano',
     platform: 'macOS',
+    bridgeNote: {
+      en: 'App Store · Menu bar utility',
+      'zh-cn': 'App Store · 菜单栏常驻',
+      'zh-tw': 'App Store · 選單列常駐',
+    },
     cardDescription: {
-      en: 'Keep your Mac awake for downloads, presentations, and long tasks.',
-      'zh-cn': '让 Mac 在下载、演示和长时间任务中保持唤醒。',
-      'zh-tw': '讓 Mac 在下載、簡報和長時間作業中保持喚醒。',
+      en: 'Stop your Mac from falling asleep halfway through a big download, render, or presentation—straight from the menu bar.',
+      'zh-cn': '大文件下载、导出或演示时，从菜单栏点一下就让 Mac 保持唤醒，不再半路黑屏中断。',
+      'zh-tw': '大檔案下載、匯出或簡報時，從選單列點一下就讓 Mac 保持喚醒，不再半路黑屏中斷。',
     },
     tagline: {
-      en: 'Keep your Mac awake, right from the menu bar.',
-      'zh-cn': '从菜单栏让 Mac 保持唤醒。',
-      'zh-tw': '從選單列讓 Mac 保持喚醒。',
+      en: 'Keep your Mac awake on your terms, right from the menu bar.',
+      'zh-cn': '在菜单栏里按需让 Mac 保持唤醒，用完即退。',
+      'zh-tw': '在選單列裡按需讓 Mac 保持喚醒，用完即退。',
     },
     icon: { src: '/apps/americano/icon.webp', width: 1024, height: 1024 },
     screenshot: {
@@ -254,6 +275,16 @@ const products: Product[] = [
         en: 'Americano’s welcome window, with left-click and right-click controls for sleep prevention.',
         'zh-cn': 'Americano 的新手引导窗口，展示通过左键和右键控制防睡眠的方式。',
         'zh-tw': 'Americano 的新手導覽視窗，展示透過左鍵和右鍵控制防睡眠的方式。',
+      },
+    },
+    secondaryScreenshot: {
+      src: '/apps/americano/screenshot-2.jpg',
+      width: 1600,
+      height: 1000,
+      alt: {
+        en: 'Americano’s Settings window showing Launch at Login, Activate prevention on Launch, and display sleep controls.',
+        'zh-cn': 'Americano 设置窗口，展示开机启动、启动即防睡眠和允许显示器休眠等选项。',
+        'zh-tw': 'Americano 設定視窗，展示開機啟動、啟動即防睡眠和允許顯示器休眠等選項。',
       },
     },
     primaryAction: {
@@ -267,38 +298,38 @@ const products: Product[] = [
     features: [
       {
         title: {
-          en: 'Menu bar control',
-          'zh-cn': '菜单栏控制',
-          'zh-tw': '選單列控制',
+          en: 'One click in the menu bar',
+          'zh-cn': '菜单栏一键切换',
+          'zh-tw': '選單列一鍵切換',
         },
         description: {
-          en: 'Turn sleep prevention on or off without leaving what you’re doing.',
-          'zh-cn': '无需切换窗口，即可开启或关闭防睡眠。',
-          'zh-tw': '無需切換視窗，即可開啟或關閉防睡眠。',
+          en: 'Toggle sleep prevention on or off without leaving your current window or hunting through System Settings.',
+          'zh-cn': '无需离开手头窗口，也不必去翻系统设置，点一下菜单栏图标就能开启或关闭。',
+          'zh-tw': '無需離開手邊視窗，也不必去翻系統設定，點一下選單列圖示就能開啟或關閉。',
         },
       },
       {
         title: {
-          en: 'Choose a duration',
-          'zh-cn': '按需设置时长',
-          'zh-tw': '按需設定時長',
+          en: 'Pick an exact duration',
+          'zh-cn': '按当前任务选时长',
+          'zh-tw': '按目前作業選時長',
         },
         description: {
-          en: 'Pick how long your Mac stays awake for the task at hand.',
-          'zh-cn': '根据当前任务，选择 Mac 保持唤醒的时长。',
-          'zh-tw': '根據目前作業，選擇 Mac 保持喚醒的時長。',
+          en: 'Choose how long your Mac stays awake so sleep resumes automatically once the job finishes.',
+          'zh-cn': '根据这次任务需要选定保活时长，时间一到自动恢复正常休眠，不怕忘记关。',
+          'zh-tw': '根據這次作業需要選定保活時長，時間一到自動恢復正常休眠，不怕忘記關。',
         },
       },
       {
         title: {
-          en: 'Ready for long tasks',
-          'zh-cn': '适合长时间任务',
-          'zh-tw': '適合長時間作業',
+          en: 'Set it once, stay predictable',
+          'zh-cn': '设好默认，省心不打扰',
+          'zh-tw': '設好預設，省心不打擾',
         },
         description: {
-          en: 'Useful for downloads, presentations, and other long-running tasks.',
-          'zh-cn': '下载、演示或其他长时间运行的任务都适用。',
-          'zh-tw': '下載、簡報或其他長時間執行的作業都適用。',
+          en: 'Launch at login, allow display sleep while keeping tasks running, and stay quiet during downloads or presentations.',
+          'zh-cn': '支持登录自启、按需允许屏幕熄屏，在长时间下载、导出或演示中稳稳守在后台。',
+          'zh-tw': '支援登入自啟、按需允許螢幕熄屏，在長時間下載、匯出或簡報中穩穩守在背景。',
         },
       },
     ],
@@ -306,17 +337,23 @@ const products: Product[] = [
 
   {
     slug: 'settingshop',
+    tier: 'catalog',
     name: 'SettingsHop',
     platform: 'macOS',
+    bridgeNote: {
+      en: 'App Store · Option-Space',
+      'zh-cn': 'App Store · Option-空格',
+      'zh-tw': 'App Store · Option-空白鍵',
+    },
     cardDescription: {
-      en: 'Find and open Mac settings from one quick search panel.',
-      'zh-cn': '通过一个搜索面板，快速找到并打开 Mac 系统设置。',
-      'zh-tw': '透過一個搜尋面板，快速找到並打開 Mac 系統設定。',
+      en: 'Press Option-Space, type what you are looking for, and jump straight to the exact Mac System Settings pane.',
+      'zh-cn': '随时按下 Option-空格，输入关键词回车，直接跳进对应的 Mac 系统设置面板，告别层层翻找。',
+      'zh-tw': '隨時按下 Option-空白鍵，輸入關鍵字按 Return，直接跳進對應的 Mac 系統設定面板，告別層層翻找。',
     },
     tagline: {
-      en: 'Search System Settings and jump straight to the pane you need.',
-      'zh-cn': '搜索系统设置，直达你需要的面板。',
-      'zh-tw': '搜尋系統設定，直達你需要的面板。',
+      en: 'Search macOS System Settings and land directly on the pane you meant to open.',
+      'zh-cn': '搜索 Mac 系统设置，一回车直达你要改的那个面板。',
+      'zh-tw': '搜尋 Mac 系統設定，一按 Return 直達你要改的那個面板。',
     },
     icon: { src: '/apps/settingshop/icon.webp', width: 1024, height: 1024 },
     screenshot: {
@@ -327,6 +364,16 @@ const products: Product[] = [
         en: 'SettingsHop’s search panel, with favorite and recently opened System Settings panes at the top.',
         'zh-cn': 'SettingsHop 搜索面板，收藏和最近打开的系统设置面板位于顶部。',
         'zh-tw': 'SettingsHop 搜尋面板，收藏和最近打開的系統設定面板位於頂部。',
+      },
+    },
+    secondaryScreenshot: {
+      src: '/apps/settingshop/screenshot-2.jpg',
+      width: 1600,
+      height: 1000,
+      alt: {
+        en: 'SettingsHop filtering System Settings results for “night shift” and highlighting Displays.',
+        'zh-cn': 'SettingsHop 搜索“night shift”后实时筛选并定位到显示器设置面板。',
+        'zh-tw': 'SettingsHop 搜尋「night shift」後即時篩選並定位到顯示器設定面板。',
       },
     },
     primaryAction: {
@@ -340,43 +387,42 @@ const products: Product[] = [
     features: [
       {
         title: {
-          en: 'Search, then jump',
-          'zh-cn': '搜索即达',
-          'zh-tw': '搜尋即達',
+          en: 'Type, hit Return, you are there',
+          'zh-cn': '输入即达，不必翻菜单',
+          'zh-tw': '輸入即達，不必翻選單',
         },
         description: {
-          en: 'Find an available settings pane from a single search field.',
-          'zh-cn': '在一个搜索框中找到可用的系统设置面板。',
-          'zh-tw': '在一個搜尋欄位中找到可用的系統設定面板。',
+          en: 'Find any available System Settings pane from one focused search field—no scrolling down a long sidebar.',
+          'zh-cn': '在一个干净的搜索框里直接找到对应的系统设置面板，不用在长长的侧边栏里逐项找。',
+          'zh-tw': '在一個乾淨的搜尋框裡直接找到對應的系統設定面板，不用在長長的側邊欄裡逐項找。',
         },
       },
       {
         title: {
-          en: 'A shortcut away',
-          'zh-cn': '随时呼出',
-          'zh-tw': '隨時呼出',
+          en: 'Always a shortcut away',
+          'zh-cn': '全局快捷键随时呼出',
+          'zh-tw': '全域快捷鍵隨時呼出',
         },
         description: {
-          en: 'Open the search panel from the menu bar or with Option-Space anywhere.',
-          'zh-cn': '点击菜单栏图标，或在任意位置按 Option-空格。',
-          'zh-tw': '點按選單列圖示，或在任意位置按 Option-空白鍵。',
+          en: 'Summon the search panel from the menu bar or press Option-Space anywhere on your Mac.',
+          'zh-cn': '点击菜单栏图标，或在任何应用里按 Option-空格立刻呼出，按 Esc 就消失。',
+          'zh-tw': '點按選單列圖示，或在任何 App 裡按 Option-空白鍵立刻呼出，按 Esc 就消失。',
         },
       },
       {
         title: {
-          en: 'Favorites and recents',
-          'zh-cn': '收藏与最近使用',
-          'zh-tw': '收藏與最近使用',
+          en: 'Favorites and recents on top',
+          'zh-cn': '常用与最近自动置顶',
+          'zh-tw': '常用與最近自動置頂',
         },
         description: {
-          en: 'Star frequent panes and keep recently opened ones at the top.',
-          'zh-cn': '收藏常用面板，最近打开的面板也会排在前面。',
-          'zh-tw': '收藏常用面板，最近打開的面板也會排在前面。',
+          en: 'Star the panes you adjust most often and keep recently opened ones right at the top of the list.',
+          'zh-cn': '把蓝牙、显示器、声音输出这类高频面板标星置顶，最近用过的也触手可及。',
+          'zh-tw': '把藍牙、顯示器、聲音輸出這類高頻面板標星置頂，最近用過的也觸手可及。',
         },
       },
     ],
-  }
-
+  },
 ];
 
 function validateLocalizedText(product: Product, field: string, value: LocalizedText): void {
@@ -402,12 +448,17 @@ export function getProducts(): Product[] {
     if (!product.name || !product.platform || !product.primaryAction.href) {
       throw new Error(`[products] ${product.slug} is missing required catalog data.`);
     }
+    validateLocalizedText(product, 'bridgeNote', product.bridgeNote);
     validateLocalizedText(product, 'cardDescription', product.cardDescription);
     validateLocalizedText(product, 'tagline', product.tagline);
     validateLocalizedText(product, 'primaryAction.label', product.primaryAction.label);
     validateLocalizedText(product, 'screenshot.alt', product.screenshot.alt);
     validateAsset(product, 'icon', product.icon);
     validateAsset(product, 'screenshot', product.screenshot);
+    if (product.secondaryScreenshot) {
+      validateAsset(product, 'secondaryScreenshot', product.secondaryScreenshot);
+      validateLocalizedText(product, 'secondaryScreenshot.alt', product.secondaryScreenshot.alt);
+    }
     if (product.features.length !== 3) {
       throw new Error(`[products] ${product.slug} must have exactly three features.`);
     }

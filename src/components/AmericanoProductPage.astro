@@ -1,0 +1,485 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  localeNames,
+  localePrefix,
+  locales,
+  pageUrls,
+  productPageUrls,
+  ui,
+  type Locale,
+} from '../i18n';
+import { productJsonLd } from '../lib/structuredData';
+import type { Product } from '../data/products';
+
+interface Props {
+  locale: Locale;
+  product: Product;
+}
+
+const { locale, product } = Astro.props;
+const t = ui[locale];
+const alternates = productPageUrls(product.slug);
+const supportHref = product.supportUrls?.[locale] ?? pageUrls(product.slug)[locale];
+const privacyHref = product.privacyUrls?.[locale] ?? pageUrls(product.slug, 'privacy')[locale];
+const secondaryShot = product.secondaryScreenshot;
+const homeHref = `${localePrefix(locale)}/#apps`;
+
+const copy = {
+  en: {
+    backStudio: 'Eden',
+    menuActive: 'Awake · 59:42',
+    menuIdle: 'Sleep normal',
+    menuDim: 'Display dim · Awake',
+    taskTitle: 'Exporting FinalCut_Master.mov',
+    taskSub: 'Mac stays awake until finished',
+    taskSubDim: 'Display dimmed · export continues',
+    durations: ['15 minutes', '1 hour', '2 hours', 'Indefinitely'],
+    dimOption: 'Allow display sleep',
+    galleryHeading: 'Quiet by design',
+    galleryBody: 'Clear welcome guidance and focused preferences that stay out of your way.',
+    acts: [
+      { id: 'toggle', label: 'One click', caption: 'Click the coffee cup in the menu bar — your Mac stays awake right away.' },
+      { id: 'timer', label: 'Timed awake', caption: 'Pick an exact duration like 1 hour so normal sleep resumes automatically.' },
+      { id: 'dim', label: 'Display sleep', caption: 'Let the screen dim while long downloads or renders finish cleanly in the background.' },
+    ],
+  },
+  'zh-cn': {
+    backStudio: 'Eden',
+    menuActive: '保持唤醒 · 59:42',
+    menuIdle: '正常休眠',
+    menuDim: '已熄屏 · 后台保活',
+    taskTitle: '正在导出 Project_Final.mov',
+    taskSub: 'Mac 保持唤醒，任务不中断',
+    taskSubDim: '屏幕已休眠 · 后台任务继续运行',
+    durations: ['15 分钟', '1 小时', '2 小时', '持续保持'],
+    dimOption: '允许显示器休眠',
+    galleryHeading: '界面一览',
+    galleryBody: '一目了然的左右键引导与轻量设置项，设好之后安静守在菜单栏。',
+    acts: [
+      { id: 'toggle', label: '一键唤醒', caption: '点一下菜单栏里的咖啡杯，立刻阻止 Mac 进入睡眠。' },
+      { id: 'timer', label: '按需定时', caption: '右键选定 1 小时等时长，倒计时结束后自动恢复正常休眠。' },
+      { id: 'dim', label: '熄屏保活', caption: '按需允许屏幕熄屏，大文件下载或视频导出依然在后台稳稳跑完。' },
+    ],
+  },
+  'zh-tw': {
+    backStudio: 'Eden',
+    menuActive: '保持喚醒 · 59:42',
+    menuIdle: '正常休眠',
+    menuDim: '已熄屏 · 背景保活',
+    taskTitle: '正在匯出 Project_Final.mov',
+    taskSub: 'Mac 保持喚醒，作業不中斷',
+    taskSubDim: '螢幕已休眠 · 背景作業繼續執行',
+    durations: ['15 分鐘', '1 小時', '2 小時', '持續保持'],
+    dimOption: '允許顯示器休眠',
+    galleryHeading: '介面一覽',
+    galleryBody: '一目了然的左右鍵引導與輕量設定項，設好後安靜守在選單列。',
+    acts: [
+      { id: 'toggle', label: '一鍵喚醒', caption: '點一下選單列裡的咖啡杯，立刻阻止 Mac 進入睡眠。' },
+      { id: 'timer', label: '按需定時', caption: '右鍵選定 1 小時等時長，倒數結束後自動恢復正常休眠。' },
+      { id: 'dim', label: '熄屏保活', caption: '按需允許螢幕熄屏，大檔案下載或影片匯出依然在背景穩穩跑完。' },
+    ],
+  },
+}[locale];
+
+const animConfig = {
+  acts: copy.acts,
+  menuActive: copy.menuActive,
+  menuIdle: copy.menuIdle,
+  menuDim: copy.menuDim,
+  taskSub: copy.taskSub,
+  taskSubDim: copy.taskSubDim,
+};
+
+const footerLinks = [
+  { label: t.support, href: supportHref },
+  { label: t.privacy, href: privacyHref },
+];
+---
+
+<Base
+  title={`${product.name} — Eden`}
+  description={product.tagline[locale]}
+  locale={locale}
+  alternates={alternates}
+  microsite={{
+    slug: product.slug,
+    name: product.name,
+    icon: product.icon,
+    links: [],
+  }}
+  hideHeader={true}
+  jsonLd={productJsonLd(product, locale, alternates[locale])}
+  footerContext={product.name}
+  footerLinks={footerLinks}
+>
+  <div class="ms-page am-page" id="top">
+    <!-- Whisper-quiet top bar -->
+    <header class="ms-topbar">
+      <a class="ms-back" href={homeHref}>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+          <path
+            d="M12.5 8H3.5m4-4-4 4 4 4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>{copy.backStudio}</span>
+      </a>
+
+      <nav class="lang-menu ms-lang" aria-label={t.langMenuLabel}>
+        <details>
+          <summary>
+            <span>{localeNames[locale]}</span>
+            <svg
+              class="lang-chevron"
+              viewBox="0 0 12 12"
+              width="12"
+              height="12"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M2.5 4.25 6 7.75l3.5-3.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </summary>
+          <ul>
+            {
+              locales.map((l) => (
+                <li>
+                  {l === locale ? (
+                    <span class="current" aria-current="true">
+                      {localeNames[l]}
+                    </span>
+                  ) : (
+                    <a href={alternates[l]} data-locale-pick={l}>
+                      {localeNames[l]}
+                    </a>
+                  )}
+                </li>
+              ))
+            }
+          </ul>
+        </details>
+      </nav>
+    </header>
+
+    <!-- Single-Focus Centered Hero -->
+    <section class="ms-hero" aria-labelledby="am-title">
+      <div class="ms-hero__id">
+        <img
+          src={product.icon.src}
+          width="42"
+          height="42"
+          alt=""
+          fetchpriority="high"
+          decoding="async"
+        />
+        <span>{product.name}</span>
+      </div>
+
+      <h1 id="am-title" class="ms-hero__title">{product.tagline[locale]}</h1>
+      <p class="ms-hero__body">{product.cardDescription[locale]}</p>
+
+      <div class="ms-hero__actions">
+        <a class="pill-btn pill-btn--primary" href={product.primaryAction.href}>
+          <span>{product.primaryAction.label[locale]}</span>
+        </a>
+        <a class="pill-btn pill-btn--secondary" href={supportHref}>{t.support}</a>
+      </div>
+
+      <!-- Uncluttered Self-Playing Menu Bar & Coffee Awake Animation -->
+      <div class="ms-stage am-stage" data-am-motion data-active-act="toggle">
+        <div class="am-stage__canvas" aria-hidden="true">
+          <div class="am-screen" data-am-screen>
+            <!-- macOS Menu Bar -->
+            <div class="am-menubar">
+              <div class="am-menubar__left">
+                <span class="am-menubar__dot"></span>
+                <span>Finder</span>
+              </div>
+              <div class="am-menubar__right">
+                <span class="am-status-pill" data-am-pill>
+                  <span class="am-cup" data-am-cup>
+                    <svg viewBox="0 0 24 24" width="16" height="16">
+                      <path class="am-cup__steam" d="M8.5 5.5c0-1 .8-1.5.8-2.5M12.5 5.5c0-1 .8-1.5.8-2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                      <path d="M5 9h10.5v5.5a4.5 4.5 0 0 1-4.5 4.5H9.5A4.5 4.5 0 0 1 5 14.5V9Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+                      <path class="am-cup__fill" d="M6.6 10.7h7.3v3.8a3 3 0 0 1-3 3H9.6a3 3 0 0 1-3-3v-3.8Z" fill="currentColor" />
+                      <path d="M15.5 10.5h1.8a2.2 2.2 0 0 1 0 4.4h-1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    </svg>
+                  </span>
+                  <span data-am-status>{copy.menuActive}</span>
+                </span>
+                <span class="am-menubar__clock">14:20</span>
+              </div>
+            </div>
+
+            <!-- Workspace Area -->
+            <div class="am-desktop">
+              <div class="am-ambient" data-am-ambient></div>
+
+              <!-- Running Task Card -->
+              <div class="am-task">
+                <div class="am-task__head">
+                  <span class="am-task__title">{copy.taskTitle}</span>
+                  <span class="am-task__pct" data-am-pct>64%</span>
+                </div>
+                <div class="am-task__track">
+                  <span class="am-task__bar" data-am-bar style="width: 64%;"></span>
+                </div>
+                <p class="am-task__sub" data-am-task-sub>{copy.taskSub}</p>
+              </div>
+
+              <!-- Menu Bar Duration Popover -->
+              <div class="am-popover" data-am-popover>
+                <ul>
+                  {
+                    copy.durations.map((label, idx) => (
+                      <li class={idx === 1 ? 'is-picked' : ''} data-am-opt={idx}>
+                        <span>{label}</span>
+                        <span class="am-check">✓</span>
+                      </li>
+                    ))
+                  }
+                </ul>
+                <div class="am-popover__sep"></div>
+                <div class="am-popover__dim" data-am-dim-row>
+                  <span>{copy.dimOption}</span>
+                  <span class="am-check">✓</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiet Single-Line Caption + 3 Minimal Mode Pills -->
+        <div class="ms-stage__meta">
+          <p class="ms-stage__caption" data-am-caption>{copy.acts[0].caption}</p>
+          <div class="ms-stage__dots">
+            {
+              copy.acts.map((act, i) => (
+                <button
+                  type="button"
+                  class={i === 0 ? 'ms-dot is-active' : 'ms-dot'}
+                  data-am-dot={i}
+                  aria-label={act.label}
+                >
+                  <span>{act.label}</span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <noscript>
+          <img
+            class="ms-noscript-img"
+            src={product.screenshot.src}
+            width={product.screenshot.width}
+            height={product.screenshot.height}
+            alt={product.screenshot.alt[locale]}
+          />
+        </noscript>
+      </div>
+    </section>
+
+    <!-- Open 3-Column Feature Strip -->
+    <section class="ms-section" id="features" aria-labelledby="am-features-title">
+      <div class="ms-section__head">
+        <h2 id="am-features-title">{t.features}</h2>
+      </div>
+      <ul class="ms-features-list">
+        {
+          product.features.map((feature, i) => (
+            <li>
+              <span class="ms-feature-num" aria-hidden="true">0{i + 1}</span>
+              <h3>{feature.title[locale]}</h3>
+              <p>{feature.description[locale]}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- Clean Real App Screenshots -->
+    <section class="ms-section" aria-labelledby="am-gallery-title">
+      <div class="ms-section__head">
+        <h2 id="am-gallery-title">{copy.galleryHeading}</h2>
+        <p>{copy.galleryBody}</p>
+      </div>
+      <div class="ms-gallery">
+        <figure class="ms-shot">
+          <img
+            src={product.screenshot.src}
+            width={product.screenshot.width}
+            height={product.screenshot.height}
+            alt={product.screenshot.alt[locale]}
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+        {
+          secondaryShot && (
+            <figure class="ms-shot">
+              <img
+                src={secondaryShot.src}
+                width={secondaryShot.width}
+                height={secondaryShot.height}
+                alt={secondaryShot.alt[locale]}
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          )
+        }
+      </div>
+    </section>
+
+    <!-- Open Minimal Closing Row -->
+    <section class="ms-closing" aria-labelledby="am-closing-title">
+      <div class="ms-closing__brand">
+        <img
+          src={product.icon.src}
+          width="56"
+          height="56"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        <div>
+          <h2 id="am-closing-title">{product.name}</h2>
+          <p>{product.tagline[locale]}</p>
+        </div>
+      </div>
+      <div class="action-row">
+        <a class="pill-btn pill-btn--primary" href={product.primaryAction.href}>
+          <span>{product.primaryAction.label[locale]}</span>
+        </a>
+        <a class="pill-btn pill-btn--secondary" href={supportHref}>{t.support}</a>
+      </div>
+    </section>
+  </div>
+
+  <script define:vars={{ animConfig }}>
+    (() => {
+      const stage = document.querySelector('[data-am-motion]');
+      if (!stage) return;
+
+      const acts = animConfig.acts;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const DURATIONS = [3.2, 3.6, 3.4];
+      const TOTAL = DURATIONS.reduce((a, b) => a + b, 0);
+
+      const screenEl = stage.querySelector('[data-am-screen]');
+      const pillEl = stage.querySelector('[data-am-pill]');
+      const statusEl = stage.querySelector('[data-am-status]');
+      const captionEl = stage.querySelector('[data-am-caption]');
+      const taskSubEl = stage.querySelector('[data-am-task-sub]');
+      const barEl = stage.querySelector('[data-am-bar]');
+      const pctEl = stage.querySelector('[data-am-pct]');
+      const popoverEl = stage.querySelector('[data-am-popover]');
+      const dimRowEl = stage.querySelector('[data-am-dim-row]');
+      const dots = Array.from(stage.querySelectorAll('[data-am-dot]'));
+
+      let elapsed = 0;
+      let paused = reducedMotion;
+      let inView = true;
+      let lastTs = 0;
+
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+      const render = (sec) => {
+        const tLoop = ((sec % TOTAL) + TOTAL) % TOTAL;
+        let acc = 0;
+        let idx = 0;
+        let local = 0;
+        for (let i = 0; i < DURATIONS.length; i++) {
+          if (tLoop < acc + DURATIONS[i] || i === DURATIONS.length - 1) {
+            idx = i;
+            local = clamp((tLoop - acc) / DURATIONS[i], 0, 1);
+            break;
+          }
+          acc += DURATIONS[i];
+        }
+
+        const act = acts[idx];
+        stage.setAttribute('data-active-act', act.id);
+        if (captionEl) captionEl.textContent = act.caption;
+        dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
+
+        const overallProg = clamp(tLoop / TOTAL, 0, 1);
+        const pct = Math.round(38 + overallProg * 60);
+        if (barEl) barEl.style.width = `${pct}%`;
+        if (pctEl) pctEl.textContent = `${pct}%`;
+
+        if (act.id === 'toggle') {
+          const awake = local > 0.25;
+          if (screenEl) screenEl.classList.remove('is-dimmed');
+          if (pillEl) pillEl.classList.toggle('is-awake', awake);
+          if (statusEl) statusEl.textContent = awake ? animConfig.menuActive : animConfig.menuIdle;
+          if (popoverEl) popoverEl.classList.remove('is-open');
+          if (dimRowEl) dimRowEl.classList.remove('is-picked');
+          if (taskSubEl) taskSubEl.textContent = animConfig.taskSub;
+        } else if (act.id === 'timer') {
+          if (screenEl) screenEl.classList.remove('is-dimmed');
+          if (pillEl) pillEl.classList.add('is-awake');
+          const secsLeft = Math.max(10, 59 - Math.floor(local * 18));
+          const basePrefix = animConfig.menuActive.split('·')[0].trim();
+          if (statusEl) statusEl.textContent = `${basePrefix} · 59:${String(secsLeft).padStart(2, '0')}`;
+          if (popoverEl) popoverEl.classList.add('is-open');
+          if (dimRowEl) dimRowEl.classList.remove('is-picked');
+          if (taskSubEl) taskSubEl.textContent = animConfig.taskSub;
+        } else {
+          const dimmed = local > 0.26;
+          if (screenEl) screenEl.classList.toggle('is-dimmed', dimmed);
+          if (pillEl) pillEl.classList.add('is-awake');
+          if (statusEl) statusEl.textContent = dimmed ? animConfig.menuDim : animConfig.menuActive;
+          if (popoverEl) popoverEl.classList.toggle('is-open', !dimmed);
+          if (dimRowEl) dimRowEl.classList.add('is-picked');
+          if (taskSubEl) taskSubEl.textContent = dimmed ? animConfig.taskSubDim : animConfig.taskSub;
+        }
+      };
+
+      dots.forEach((d, idx) => {
+        d.addEventListener('click', () => {
+          let off = 0;
+          for (let i = 0; i < idx; i++) off += DURATIONS[i];
+          elapsed = off + 0.1;
+          render(elapsed);
+        });
+      });
+
+      const tick = (ts) => {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.08, (ts - lastTs) / 1000);
+        lastTs = ts;
+        if (!paused && inView) {
+          elapsed = (elapsed + dt) % TOTAL;
+          render(elapsed);
+        }
+        requestAnimationFrame(tick);
+      };
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(
+          (entries) => {
+            inView = entries[0]?.isIntersecting ?? true;
+          },
+          { threshold: 0.15 }
+        ).observe(stage);
+      }
+
+      render(reducedMotion ? DURATIONS[0] + 1.2 : 1.0);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</Base>
