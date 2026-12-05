@@ -19,7 +19,7 @@ also linked next to the caption for browsers that cannot play it inline.
 
 | Page locale | Video and poster | Caption |
 | --- | --- | --- |
-| `en` | English promotional text | Identifies demo devices and the Simplified Chinese app interface. |
+| `en` | English titles and macOS 26 English app interface | Identifies demo devices and the recorded macOS 26 English app interface. |
 | `zh-cn` | Simplified Chinese | Identifies the recorded app interface and demo devices. |
 | `zh-tw` | Reuses the Simplified Chinese files | Traditional Chinese caption explicitly identifies the Simplified Chinese video and interface. |
 
@@ -33,7 +33,7 @@ marked `needs_url_update` are not used here.
 1. Review the source asset's status and batch instructions in the VirtualLocation
    repository. Update and verify both languages there first.
 2. Copy the approved files listed in
-   `public/apps/virtual-location/campaign/2026-11-17/manifest.json`. The manifest
+   `public/apps/virtual-location/campaign/2026-12-04/manifest.json`. The manifest
    records the source commit, relative source paths, delivery names, sizes, and
    SHA-256 hashes.
 3. For a new revision, use a new dated delivery directory and point

@@ -1,0 +1,40 @@
+{
+  "source_repository": "VirtualLocation",
+  "source_commit": "89e0dc62567508509aa096443c0efc3293a449d5",
+  "source_path_base": "marketing/2026-12-04",
+  "delivery_path_base": "/apps/virtual-location/campaign/2026-12-04",
+  "files": [
+    {
+      "asset_id": "film_web",
+      "locale": "en",
+      "source": "en/VirtualLocation-Web-Loop-720p-Silent-EN.mp4",
+      "file": "en/overview.mp4",
+      "bytes": 1681537,
+      "sha256": "000785368144f1ca16aa95ea82ce988deff6248904c0e88561d4c95bb95576b5"
+    },
+    {
+      "asset_id": "poster_web",
+      "locale": "en",
+      "source": "en/Web-Poster-EN.jpg",
+      "file": "en/overview-poster.jpg",
+      "bytes": 126354,
+      "sha256": "864b113b676108fc5096ad34cc79786729a5ed5104dc3564c390ae5ffb421dbe"
+    },
+    {
+      "asset_id": "film_web",
+      "locale": "zh-cn",
+      "source": "zh-Hans/VirtualLocation-网站循环-720p-静音.mp4",
+      "file": "zh-cn/overview.mp4",
+      "bytes": 1961088,
+      "sha256": "76d1c92407d556f5ed70feb41562123ad6f7f82110b6f5c71678ea9de3d2cb87"
+    },
+    {
+      "asset_id": "poster_web",
+      "locale": "zh-cn",
+      "source": "zh-Hans/网站视频封面.jpg",
+      "file": "zh-cn/overview-poster.jpg",
+      "bytes": 191297,
+      "sha256": "9f83ba3be90f240f5ab6adec555f704131d8004c5b53dfe6fbb780d8fe7e335c"
+    }
+  ]
+}

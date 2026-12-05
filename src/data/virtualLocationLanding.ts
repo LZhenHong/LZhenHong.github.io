@@ -131,7 +131,7 @@ interface LocalizedMedia {
   alt?: string;
 }
 
-const campaignPath = '/apps/virtual-location/campaign/2026-11-17';
+const campaignPath = '/apps/virtual-location/campaign/2026-12-04';
 const demoMedia = {
   en: {
     src: `${campaignPath}/en/overview.mp4`,
@@ -254,7 +254,7 @@ export const virtualLocationLanding: Record<Locale, LandingCopy> = {
     demo: {
       title: 'See VirtualLocation in action.',
       body: 'Teleport, follow a route, steer with the joystick, and control multiple devices. Play the 18-second silent demo.',
-      note: 'Recorded with demo devices. English titles; the app interface is in Simplified Chinese.',
+      note: 'Recorded with demo devices, showing the macOS 26 English app interface.',
       open: 'Open video',
     },
     steps: {
@@ -398,7 +398,7 @@ export const virtualLocationLanding: Record<Locale, LandingCopy> = {
     demo: {
       title: '18 秒，看看它如何操作。',
       body: '从选点传送，到沿路线移动、摇杆控制和多设备操作。点击播放静音演示。',
-      note: '使用演示设备录制，展示 App 操作界面。',
+      note: '使用演示设备录制，展示 macOS 26 实机操作界面。',
       open: '单独打开视频',
     },
     steps: {
