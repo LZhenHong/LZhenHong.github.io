@@ -23,7 +23,7 @@ also linked next to the caption for browsers that cannot play it inline.
 | `zh-cn` | Simplified Chinese | Identifies the recorded app interface and demo devices. |
 | `zh-tw` | Reuses the Simplified Chinese files | Traditional Chinese caption explicitly identifies the Simplified Chinese video and interface. |
 
-The video is a silent overview, not a first-use tutorial or evidence of
+The video is a short 18-second overview with an original minimalist soundtrack, not a first-use tutorial or evidence of
 physical-device GPS results. The existing localized screenshots and setup
 instructions remain available. Historical posters and main campaign films
 marked `needs_url_update` are not used here.
@@ -33,7 +33,7 @@ marked `needs_url_update` are not used here.
 1. Review the source asset's status and batch instructions in the VirtualLocation
    repository. Update and verify both languages there first.
 2. Copy the approved files listed in
-   `public/apps/virtual-location/campaign/2026-12-04/manifest.json`. The manifest
+   `public/apps/virtual-location/campaign/2026-12-05/manifest.json`. The manifest
    records the source commit, relative source paths, delivery names, sizes, and
    SHA-256 hashes.
 3. For a new revision, use a new dated delivery directory and point

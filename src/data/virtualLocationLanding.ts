@@ -131,7 +131,7 @@ interface LocalizedMedia {
   alt?: string;
 }
 
-const campaignPath = '/apps/virtual-location/campaign/2026-12-04';
+const campaignPath = '/apps/virtual-location/campaign/2026-12-05';
 const demoMedia = {
   en: {
     src: `${campaignPath}/en/overview.mp4`,
@@ -253,7 +253,7 @@ export const virtualLocationLanding: Record<Locale, LandingCopy> = {
     },
     demo: {
       title: 'See VirtualLocation in action.',
-      body: 'Teleport, follow a route, steer with the joystick, and control multiple devices. Play the 18-second silent demo.',
+      body: 'Teleport, follow a route, steer with the joystick, and control multiple devices. Play the 18-second demo.',
       note: 'Recorded with demo devices, showing the macOS 26 English app interface.',
       open: 'Open video',
     },
@@ -397,7 +397,7 @@ export const virtualLocationLanding: Record<Locale, LandingCopy> = {
     },
     demo: {
       title: '18 秒，看看它如何操作。',
-      body: '从选点传送，到沿路线移动、摇杆控制和多设备操作。点击播放静音演示。',
+      body: '从选点传送，到沿路线移动、摇杆控制和多设备操作。点击播放 18 秒演示视频。',
       note: '使用演示设备录制，展示 macOS 26 实机操作界面。',
       open: '单独打开视频',
     },
@@ -542,7 +542,7 @@ export const virtualLocationLanding: Record<Locale, LandingCopy> = {
     },
     demo: {
       title: '18 秒，看看它如何操作。',
-      body: '從選點傳送，到沿路線移動、搖桿控制和多裝置操作。點選播放靜音示範。',
+      body: '從選點傳送，到沿路線移動、搖桿控制和多裝置操作。點選播放 18 秒示範影片。',
       note: '使用示範裝置錄製；影片文字與 App 介面為簡體中文。',
       open: '單獨開啟影片',
     },
