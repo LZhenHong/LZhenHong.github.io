@@ -4,9 +4,9 @@ import release from './virtualLocationRelease.json';
 // The publisher rewrites this file together with the appcast, so the version
 // number and the download button can never point at different releases.
 const requirements: Record<Locale, string> = {
-  en: 'requirements: macOS {macOS} or later, and an iPhone or iPad with iOS 17.4.1 or later.',
-  'zh-cn': '系统要求：macOS {macOS} 或更高版本，以及 iOS 17.4.1 或更高版本的 iPhone / iPad。',
-  'zh-tw': '系統需求：macOS {macOS} 或以上版本，以及 iOS 17.4.1 或以上版本的 iPhone / iPad。',
+  en: 'requirements: Apple Silicon Mac with macOS {macOS} or later, and an iPhone or iPad with iOS 17.4.1 or later.',
+  'zh-cn': '系统要求：搭载 Apple 芯片的 Mac（macOS {macOS} 或更高版本），以及 iOS 17.4.1 或更高版本的 iPhone / iPad。',
+  'zh-tw': '系統需求：搭載 Apple 晶片的 Mac（macOS {macOS} 或以上版本），以及 iOS 17.4.1 或以上版本的 iPhone / iPad。',
 };
 
 function macosLabel(minimum: string): string {
@@ -346,7 +346,7 @@ export const virtualLocationLanding: Record<Locale, LandingCopy> = {
         {
           question: `What will I need for ${release.version}?`,
           answer:
-            'Use a compatible Mac and iPhone or iPad. Pair them over USB for the first time, then unlock the device and trust this Mac. Turn on Developer Mode in Settings → Privacy & Security, restart the device, and confirm Developer Mode after it restarts.',
+            `Use an Apple Silicon Mac with macOS ${macosLabel(release.minimumSystemVersion)} or later and an iPhone or iPad with iOS 17.4.1 or later. Pair them over USB for the first time, then unlock the device and trust this Mac. Turn on Developer Mode in Settings → Privacy & Security, restart the device, and confirm Developer Mode after it restarts.`,
         },
         {
           question: 'Can I Teleport over Wi-Fi?',
@@ -491,7 +491,7 @@ export const virtualLocationLanding: Record<Locale, LandingCopy> = {
         {
           question: `使用 ${release.version} 需要准备什么？`,
           answer:
-            '首次配对请通过 USB 连接，解锁设备并信任这台 Mac。在「设置 → 隐私与安全性」中开启开发者模式，然后重启设备并在开机后确认。',
+            `需要一台搭载 Apple 芯片的 Mac（macOS ${macosLabel(release.minimumSystemVersion)} 或更高版本）和运行 iOS 17.4.1 或更高版本的 iPhone / iPad。首次配对请通过 USB 连接，解锁设备并信任这台 Mac。在「设置 → 隐私与安全性」中开启开发者模式，然后重启设备并在开机后确认。`,
         },
         {
           question: '可以不用数据线，改用 Wi-Fi 吗？',
@@ -636,7 +636,7 @@ export const virtualLocationLanding: Record<Locale, LandingCopy> = {
         {
           question: `使用 ${release.version} 需要準備什麼？`,
           answer:
-            '首次配對請透過 USB 連接，解鎖裝置並信任這台 Mac。在「設定 → 隱私權與安全性」中開啟開發者模式，然後重新啟動裝置並在開機後確認。',
+            `需要一台搭載 Apple 晶片的 Mac（macOS ${macosLabel(release.minimumSystemVersion)} 或以上版本）與運行 iOS 17.4.1 或以上版本的 iPhone / iPad。首次配對請透過 USB 連接，解鎖裝置並信任這台 Mac。在「設定 → 隱私權與安全性」中開啟開發者模式，然後重新啟動裝置並在開機後確認。`,
         },
         {
           question: '可以不用連接線，改用 Wi-Fi 嗎？',

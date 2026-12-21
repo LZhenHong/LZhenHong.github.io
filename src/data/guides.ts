@@ -33,7 +33,7 @@ export const guides: Record<GuideSlug, Record<Locale, GuideCopy>> = {
       seoTitle: 'How to Change iPhone Location Without Xcode or Jailbreak',
       metaDescription: 'Set a virtual location on an iPhone or iPad from your Mac without Xcode or jailbreaking. See requirements, first-pairing steps and how to restore.',
       h1: 'How to change your iPhone’s location without Xcode or jailbreak',
-      lead: 'Use VirtualLocation on a Mac with macOS 26 or later. Connect an iPhone or iPad running iOS 17.4.1 or later, complete the first USB pairing, then choose a place on the Mac map and click Teleport. Your Mac does not need Xcode, and your device does not need a jailbreak or an installed app.',
+      lead: 'Use VirtualLocation on an Apple Silicon Mac with macOS 26 or later. Connect an iPhone or iPad running iOS 17.4.1 or later, complete the first USB pairing, then choose a place on the Mac map and click Teleport. Your Mac does not need Xcode, and your device does not need a jailbreak or an installed app.',
       sections: [
         {
           heading: 'What you need',
@@ -41,7 +41,7 @@ export const guides: Record<GuideSlug, Record<Locale, GuideCopy>> = {
             {
               type: 'unordered-list',
               items: [
-                'A Mac with macOS 26 or later.',
+                'An Apple Silicon Mac with macOS 26 or later.',
                 'An iPhone or iPad with iOS 17.4.1 or later.',
                 'A USB cable for the first pairing.',
                 'Developer Mode enabled on the device.',
@@ -101,7 +101,7 @@ export const guides: Record<GuideSlug, Record<Locale, GuideCopy>> = {
       seoTitle: '不装 Xcode、不越狱，怎么修改 iPhone 定位？',
       metaDescription: '在 Mac 上为 iPhone 或 iPad 设置虚拟定位，无需 Xcode 或越狱。查看系统要求、首次配对、传送与恢复真实位置的步骤。',
       h1: '不装 Xcode、不越狱，怎么修改 iPhone 定位？',
-      lead: '在装有 macOS 26 或更高版本的 Mac 上使用 VirtualLocation。通过 USB 首次配对运行 iOS 17.4.1 或更高版本的 iPhone / iPad，在 Mac 地图上选好地点后点击「传送」。Mac 无需 Xcode，设备无需越狱或安装应用。',
+      lead: '在搭载 Apple 芯片、运行 macOS 26 或更高版本的 Mac 上使用 VirtualLocation。通过 USB 首次配对运行 iOS 17.4.1 或更高版本的 iPhone / iPad，在 Mac 地图上选好地点后点击「传送」。Mac 无需 Xcode，设备无需越狱或安装应用。',
       sections: [
         {
           heading: '需要准备什么',
@@ -109,7 +109,7 @@ export const guides: Record<GuideSlug, Record<Locale, GuideCopy>> = {
             {
               type: 'unordered-list',
               items: [
-                '一台装有 macOS 26 或更高版本的 Mac。',
+                '一台搭载 Apple 芯片、运行 macOS 26 或更高版本的 Mac。',
                 '一台装有 iOS 17.4.1 或更高版本的 iPhone / iPad。',
                 '一根用于首次配对的 USB 数据线。',
                 '设备已开启开发者模式。',
@@ -169,7 +169,7 @@ export const guides: Record<GuideSlug, Record<Locale, GuideCopy>> = {
       seoTitle: '不裝 Xcode、不越獄，怎麼修改 iPhone 定位？',
       metaDescription: '在 Mac 上為 iPhone 或 iPad 設定虛擬定位，無需 Xcode 或越獄。查看系統需求、首次配對、傳送與恢復真實位置的步驟。',
       h1: '不裝 Xcode、不越獄，怎麼修改 iPhone 定位？',
-      lead: '在裝有 macOS 26 或以上版本的 Mac 上使用 VirtualLocation。透過 USB 首次配對運行 iOS 17.4.1 或以上版本的 iPhone / iPad，在 Mac 地圖上選好地點後點按「傳送」。Mac 無需 Xcode，裝置無需越獄或安裝應用程式。',
+      lead: '在搭載 Apple 晶片、運行 macOS 26 或以上版本的 Mac 上使用 VirtualLocation。透過 USB 首次配對運行 iOS 17.4.1 或以上版本的 iPhone / iPad，在 Mac 地圖上選好地點後點按「傳送」。Mac 無需 Xcode，裝置無需越獄或安裝應用程式。',
       sections: [
         {
           heading: '需要準備什麼',
@@ -177,7 +177,7 @@ export const guides: Record<GuideSlug, Record<Locale, GuideCopy>> = {
             {
               type: 'unordered-list',
               items: [
-                '一台裝有 macOS 26 或以上版本的 Mac。',
+                '一台搭載 Apple 晶片、運行 macOS 26 或以上版本的 Mac。',
                 '一台裝有 iOS 17.4.1 或以上版本的 iPhone / iPad。',
                 '一根用於首次配對的 USB 連接線。',
                 '裝置已開啟開發者模式。',
@@ -406,7 +406,7 @@ export const guides: Record<GuideSlug, Record<Locale, GuideCopy>> = {
           blocks: [
             {
               type: 'paragraph',
-              text: 'VirtualLocation requires macOS 26+ and iOS 17.4.1+. First pairing requires USB and Developer Mode. One USB-connected device is free forever, with no account or email. VIP is US$19.99 once and adds Wi-Fi, routes, Joystick and batch controls.',
+              text: 'VirtualLocation requires an Apple Silicon Mac with macOS 26+ and iOS 17.4.1+. First pairing requires USB and Developer Mode. One USB-connected device is free forever, with no account or email. VIP is US$19.99 once and adds Wi-Fi, routes, Joystick and batch controls.',
             },
             {
               type: 'paragraph',
@@ -463,7 +463,7 @@ export const guides: Record<GuideSlug, Record<Locale, GuideCopy>> = {
           blocks: [
             {
               type: 'paragraph',
-              text: 'VirtualLocation 需要 macOS 26+ 和 iOS 17.4.1+。首次配对需要 USB 和开发者模式。一台 USB 设备永久免费，不需要账号或邮箱。VIP 为 US$19.99 一次性购买，增加 Wi-Fi、路线、摇杆和批量控制。',
+              text: 'VirtualLocation 需要搭载 Apple 芯片的 Mac（macOS 26+）和 iOS 17.4.1+。首次配对需要 USB 和开发者模式。一台 USB 设备永久免费，不需要账号或邮箱。VIP 为 US$19.99 一次性购买，增加 Wi-Fi、路线、摇杆和批量控制。',
             },
             {
               type: 'paragraph',
@@ -520,7 +520,7 @@ export const guides: Record<GuideSlug, Record<Locale, GuideCopy>> = {
           blocks: [
             {
               type: 'paragraph',
-              text: 'VirtualLocation 需要 macOS 26+ 和 iOS 17.4.1+。首次配對需要 USB 和開發者模式。一台 USB 裝置永久免費，不需要帳號或電子郵件。VIP 為 US$19.99 一次性購買，增加 Wi-Fi、路線、搖桿和批次控制。',
+              text: 'VirtualLocation 需要搭載 Apple 晶片的 Mac（macOS 26+）和 iOS 17.4.1+。首次配對需要 USB 和開發者模式。一台 USB 裝置永久免費，不需要帳號或電子郵件。VIP 為 US$19.99 一次性購買，增加 Wi-Fi、路線、搖桿和批次控制。',
             },
             {
               type: 'paragraph',
@@ -544,9 +544,9 @@ export const guides: Record<GuideSlug, Record<Locale, GuideCopy>> = {
 };
 
 export const guideFacts: Record<Locale, string> = {
-  en: 'VirtualLocation is a macOS app that sets a virtual location on a connected iPhone or iPad. It does not require Xcode, a jailbreak, or an app installed on the device. It requires macOS 26 or later and iOS 17.4.1 or later. First pairing requires USB and Developer Mode. One USB-connected device can use Teleport free forever, with no account or email. Restore Real Location is always free for one or several devices. VIP adds Wi-Fi Teleport, route movement, Joystick, batch Teleport and multi-device routes for US$19.99 once, with up to 3 activated Macs at a time and a 14-day refund policy.',
-  'zh-cn': 'VirtualLocation 是一款 macOS 应用，可为连接的 iPhone 或 iPad 设置虚拟定位，无需 Xcode、越狱或在设备上安装应用。需要 macOS 26 或更高版本，以及 iOS 17.4.1 或更高版本；首次配对需要 USB 和开发者模式。一台 USB 设备可永久免费传送，不需要账号或邮箱。单台与批量恢复真实位置始终免费。VIP 为 US$19.99 一次性购买，增加 Wi-Fi 传送、沿路线移动、摇杆、批量传送和多设备路线移动，最多同时激活 3 台 Mac，提供 14 天退款政策。',
-  'zh-tw': 'VirtualLocation 是一款 macOS 應用程式，可為連接的 iPhone 或 iPad 設定虛擬定位，無需 Xcode、越獄或在裝置上安裝應用程式。需要 macOS 26 或以上版本，以及 iOS 17.4.1 或以上版本；首次配對需要 USB 和開發者模式。一台 USB 裝置可永久免費傳送，不需要帳號或電子郵件。單台與批次恢復真實位置始終免費。VIP 為 US$19.99 一次性購買，增加 Wi-Fi 傳送、沿路線移動、搖桿、批次傳送和多裝置路線移動，最多可同時啟用 3 台 Mac，提供 14 天退款政策。',
+  en: 'VirtualLocation is a macOS app that sets a virtual location on a connected iPhone or iPad. It does not require Xcode, a jailbreak, or an app installed on the device. It requires an Apple Silicon Mac with macOS 26 or later and iOS 17.4.1 or later. First pairing requires USB and Developer Mode. One USB-connected device can use Teleport free forever, with no account or email. Restore Real Location is always free for one or several devices. VIP adds Wi-Fi Teleport, route movement, Joystick, batch Teleport and multi-device routes for US$19.99 once, with up to 3 activated Macs at a time and a 14-day refund policy.',
+  'zh-cn': 'VirtualLocation 是一款 macOS 应用，可为连接的 iPhone 或 iPad 设置虚拟定位，无需 Xcode、越狱或在设备上安装应用。需要搭载 Apple 芯片的 Mac（macOS 26 或更高版本），以及 iOS 17.4.1 或更高版本；首次配对需要 USB 和开发者模式。一台 USB 设备可永久免费传送，不需要账号或邮箱。单台与批量恢复真实位置始终免费。VIP 为 US$19.99 一次性购买，增加 Wi-Fi 传送、沿路线移动、摇杆、批量传送和多设备路线移动，最多同时激活 3 台 Mac，提供 14 天退款政策。',
+  'zh-tw': 'VirtualLocation 是一款 macOS 應用程式，可為連接的 iPhone 或 iPad 設定虛擬定位，無需 Xcode、越獄或在裝置上安裝應用程式。需要搭載 Apple 晶片的 Mac（macOS 26 或以上版本），以及 iOS 17.4.1 或以上版本；首次配對需要 USB 和開發者模式。一台 USB 裝置可永久免費傳送，不需要帳號或電子郵件。單台與批次恢復真實位置始終免費。VIP 為 US$19.99 一次性購買，增加 Wi-Fi 傳送、沿路線移動、搖桿、批次傳送和多裝置路線移動，最多可同時啟用 3 台 Mac，提供 14 天退款政策。',
 };
 
 export const guideLabels: Record<Locale, { facts: string; related: string }> = {

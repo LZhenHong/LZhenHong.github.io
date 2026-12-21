@@ -23,7 +23,7 @@ Neither. VirtualLocation works through Apple's own developer services over a tru
 
 **Which devices and systems are supported?**
 
-A Mac with macOS 26 or later, and an iPhone or iPad with iOS 17.4.1 or later — no Xcode needed on the Mac, over USB or Wi-Fi. After the first USB pairing, the device can connect over USB or the same Wi-Fi network.
+An Apple Silicon Mac with macOS 26 or later, and an iPhone or iPad with iOS 17.4.1 or later — no Xcode needed on the Mac, over USB or Wi-Fi. After the first USB pairing, the device can connect over USB or the same Wi-Fi network.
 
 **How do I get my real location back?**
 

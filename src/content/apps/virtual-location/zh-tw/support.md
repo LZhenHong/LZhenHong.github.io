@@ -23,7 +23,7 @@ VirtualLocation 是一款 macOS 應用程式，可修改連接到 Mac 的 iPhone
 
 **支援哪些裝置與系統？**
 
-Mac 需要 macOS 26 或以上版本；iPhone / iPad 需要 iOS 17.4.1 或以上版本——無論 USB 或 Wi-Fi，Mac 上都不需安裝 Xcode。首次 USB 配對後，裝置可透過 USB 或同一 Wi-Fi 網路連線。
+Mac 需要搭載 Apple 晶片並運行 macOS 26 或以上版本；iPhone / iPad 需要 iOS 17.4.1 或以上版本——無論 USB 或 Wi-Fi，Mac 上都不需安裝 Xcode。首次 USB 配對後，裝置可透過 USB 或同一 Wi-Fi 網路連線。
 
 **如何恢復真實定位？**
 

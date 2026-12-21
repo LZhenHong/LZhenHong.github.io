@@ -29,6 +29,7 @@ export function productJsonLd(product: Product, locale: Locale, path: string) {
     url: `https://edenapps.site${path}`,
   };
   if (product.slug === 'virtual-location') {
+    data.processorRequirements = 'Apple Silicon';
     data.softwareVersion = release.version;
     data.downloadUrl = release.downloadURL;
     data.offers = { '@type': 'Offer', price: 0, priceCurrency: 'USD' };
