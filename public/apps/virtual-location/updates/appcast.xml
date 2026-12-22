@@ -4,6 +4,80 @@
         <title>VirtualLocation updates</title>
         <item>
             <title>1.0.1</title>
+            <pubDate>Tue, 22 Dec 2026 17:53:51 +0800</pubDate>
+            <sparkle:version>2612221749</sparkle:version>
+            <sparkle:shortVersionString>1.0.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown">## English
+
+**Requirements**
+
+- Now requires an Apple Silicon Mac running macOS 26 or later (Intel Macs are no longer supported), and an iPhone or iPad running iOS 17.4.1 or later.
+
+**New**
+
+- Added a **Receive Beta Updates** option in Settings → Updates so you can opt into beta builds when available.
+
+**Improvements**
+
+- Moved the Saved panel, Route Workshop, and coordinate text editor into a floating drawer over the map—hidden by default, toggled from the toolbar star, with two height detents and anchored map controls—keeping the map unobstructed.
+- Refined the map control bar, speed popover, coordinate search, sidebar, and overlay edge margins.
+- Removed fixed waits during device discovery and tunnel setup and reused ready location sessions for faster teleports.
+- Migrated in-app updates to the built-in updater, switched to Apple Silicon–only builds, and improved DMG compression to significantly reduce the download size.
+- Added startup residue detection and a quick banner restore action for the "This Mac" system component, plus updated Mac requirements and uninstall guidance in the FAQ.
+
+**Fixes**
+
+- Hardened shutdown location recovery, log redaction, and device-helper availability handling.
+
+## 简体中文
+
+**系统要求**
+
+- 本版本起需要搭载 Apple 芯片的 Mac（macOS 26 或更高版本，不再支持 Intel Mac），以及 iOS 17.4.1 或更高版本的 iPhone / iPad。
+
+**新增**
+
+- 在“设置 → 更新”中新增“接收 Beta 更新”选项，可按需加入 Beta 通道。
+
+**改进**
+
+- 将“已保存”面板、路线工坊与坐标文本编辑移入地图上方的浮动抽屉，默认收起并通过工具栏星标开关，支持两档高度且不挤动地图角标，完整保留地图视野。
+- 优化地图控制栏、速度弹框、坐标搜索、侧边栏以及悬浮控件边距。
+- 移除设备发现与隧道建立中的固定等待，并在连续传送时复用就绪连接，加快发现与传送响应。
+- 改用内置应用更新器，转为仅支持 Apple Silicon 并改进安装包压缩，大幅减小下载体积。
+- 为“这台 Mac”系统组件新增启动残留提示与横幅恢复入口，并在常见问题中补充 Mac 架构要求与卸载说明。
+
+**修复**
+
+- 修复退出恢复保护、日志遮蔽与设备工具可用性处理中的边界问题。
+
+## 繁體中文
+
+**系統需求**
+
+- 本版本起需要搭載 Apple 晶片的 Mac（macOS 26 或以上版本，不再支援 Intel Mac），以及 iOS 17.4.1 或以上版本的 iPhone / iPad。
+
+**新增**
+
+- 於「設定 → 更新」中新增「接收 Beta 更新」選項，可依需求加入 Beta 通道。
+
+**改進**
+
+- 將「已儲存」面板、路線工坊與座標文字編輯移入地圖上方的浮動抽屜，預設收合並透過工具列星標開關，支援兩段高度且不擠動地圖角標，完整保留地圖視野。
+- 調整地圖控制列、速度彈出視窗、座標搜尋、側邊欄與懸浮控制項邊距。
+- 移除裝置探索與通道建立中的固定等待，並在連續傳送時重複使用就緒連線，加快探索與傳送回應。
+- 改用內建 App 更新器，轉為僅支援 Apple Silicon 並改進安裝檔壓縮，大幅縮減下載體積。
+- 為「這台 Mac」系統元件新增啟動殘留提示與橫幅恢復入口，並於常見問題中補充 Mac 架構需求與解除安裝說明。
+
+**修正**
+
+- 修正結束恢復保護、日誌遮蔽與裝置工具可用性處理中的邊界問題。
+</description>
+            <enclosure url="https://github.com/LZhenHong/homebrew-tap/releases/download/virtual-location-v1.0.1-2612221749/VirtualLocation-1.0.1-2612221749.dmg" length="9424557" type="application/octet-stream" sparkle:edSignature="QvAx52nvRDjN5n8vXBdrZkGLg3GxO/wuobQ48did4fQAFqIkepLHCzaH2SWu9AFY8d/wnxgdG/c8cwyTuxT6BA==" />
+        </item>
+    <item>
+            <title>1.0.1</title>
             <pubDate>Mon, 21 Dec 2026 14:51:43 +0800</pubDate>
             <sparkle:version>2612211445</sparkle:version>
             <sparkle:shortVersionString>1.0.1</sparkle:shortVersionString>
